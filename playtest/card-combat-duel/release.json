@@ -1,0 +1,28 @@
+{
+  "version": "0.3.6-duel",
+  "date": "2026-12-10",
+  "status": "published",
+  "files": [
+    {
+      "path": "Build/2026-12-10-v0.3.6/DuelWeb.wasm.unityweb",
+      "bytes": 7218425,
+      "sha256": "0ac0cb70f16ad203272de2fdf25677c75344ddc0f927dc3729f68bca8f2d01ae"
+    },
+    {
+      "path": "Build/2026-12-10-v0.3.6/DuelWeb.data.unityweb",
+      "bytes": 48590798,
+      "sha256": "e15fef9341254fd7a96941f3b415c2eb371286a836b29ddac89dde71c3a150ee"
+    },
+    {
+      "path": "Build/2026-12-10-v0.3.6/DuelWeb.framework.js.unityweb",
+      "bytes": 75187,
+      "sha256": "7d4ec3af759294b82c348beb29cae4afc25493a80823de86eb7bdd40de79b766"
+    },
+    {
+      "path": "Build/2026-12-10-v0.3.6/DuelWeb.loader.js",
+      "bytes": 48106,
+      "sha256": "d5a8160de65fcdae42277d05e4bb1d95c59c509cd27003fa1f1ec2cac3a8a0ac"
+    }
+  ],
+  "compressedBytes": 55932516
+}

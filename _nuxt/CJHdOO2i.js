@@ -1,0 +1,1 @@
+import{F as e,W as t,kt as n,sn as r}from"./DRr5zTvo.js";import{c as i}from"./q3cKWqY5.js";var a=t({__name:`writing`,async setup(t){let a,o;return[a,o]=r(()=>i(`/`,{redirectCode:302,replace:!0})),await a,o(),(t,r)=>(n(),e(`div`))}});export{a as default};

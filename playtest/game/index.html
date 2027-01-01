@@ -1,0 +1,1549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Card Combat Playtest v0.3.4</title>
+<style>
+:root{--bg:#0a0c16;--panel:#14224f;--panel2:#1b3065;--ink:#f4f0dc;--muted:#a6b2d2;--gold:#f3cf82;--line:#bcc8df;--red:#e27b77;--blue:#a2c9ed;--green:#abd4af;--mono:'Courier New',monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--mono)}button,select{font:inherit}button{cursor:pointer;color:inherit}button:disabled{cursor:default;opacity:.4}button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:4px}button,select,a{-webkit-tap-highlight-color:transparent}button{border:0}h1,h2,h3,p{margin:0}svg{image-rendering:pixelated;shape-rendering:crispEdges}.hidden{display:none!important}.app{max-width:1300px;margin:0 auto;padding:28px 30px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.sigil{color:var(--gold);font-size:28px}.eyebrow,.label{font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:var(--muted)}.top h1{font:700 20px/1.2 var(--mono);letter-spacing:-.6px;color:#faf3dd}.top .eyebrow{margin-top:5px;font-size:9px;letter-spacing:.13em}.head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.btn{padding:9px 12px;border:1px solid #526388;background:#182344;color:#e2e5ef;border-radius:3px;font-size:11px;font-weight:700;line-height:1.4;white-space:normal}.btn:hover:not(:disabled){background:#23365f;border-color:#a8b8d4;color:#fff8d8}.btn.primary{background:#ead197;color:#20243a;border-color:#ffe9b9;box-shadow:inset 0 -3px #b69864}.btn.primary:hover:not(:disabled){background:#f6dfaa;color:#171d2c}.btn.danger{color:#e8b8ae}.top .btn{background:transparent;border-color:transparent;color:#b8c3dc;padding:8px}.top .btn:hover{color:var(--gold);border-color:#526388}.panel{background:var(--panel);border:2px solid var(--line);border-radius:5px;box-shadow:inset 0 0 0 2px #465785,0 4px 0 #030611}.board,.maincol{display:flex;flex-direction:column;gap:16px;min-width:0}.setup-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}.encounters{display:flex;align-items:center;gap:10px}.encounters label{font-size:10px;color:var(--muted)}select{color:#e4e7f1;background:#121a31;border:1px solid #526388;border-radius:3px;padding:8px 28px 8px 10px;font-size:11px}.setup-actions{display:flex;align-items:center;gap:8px}.kit-summary{color:var(--muted);font-size:10px;margin-right:8px}.loadout-panel{padding:18px;margin-bottom:16px}.loadout-head{display:flex;justify-content:space-between;align-items:start;gap:12px}.loadout-head h2{font-size:14px;color:var(--gold)}.loadout-head p{font-size:11px;color:var(--muted);margin-top:4px}.loadout-count{font-size:11px;color:var(--gold)}.loadout-options{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px}.loadout-option{text-align:left;display:flex;align-items:center;gap:8px;padding:8px;color:var(--ink);background:#101c3a;border:1px solid #536187;border-radius:3px;font-size:11px}.loadout-option.selected{border-color:var(--gold);background:#3a3541}.loadout-option small{display:block;font-size:9px;color:#b9c4da;margin-top:3px}.loadout-option .item-art{width:32px;height:40px;flex-shrink:0}.loadout-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px}.loadout-status{font-size:11px;color:var(--muted)}.loadout-status.pending{color:var(--gold)}
+/* The battle reads left to right: opponents, your player token, party status. */
+.battle-shell{padding:5px}.field-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 12px;gap:16px;border-bottom:1px solid #52618a}.encounter-heading{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.encounter-name{font-size:15px;font-weight:700;color:#fff6d9}.encounter-heading .eyebrow{font-size:9px;letter-spacing:.08em}.turn-label{color:var(--gold);font-size:11px;white-space:nowrap}.battle-body{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:5px;margin-top:5px}.field{position:relative;min-height:260px;background:#090e19;border:1px solid #52618a;overflow:hidden}.landscape{position:absolute;top:0;left:0;width:100%;height:74px;opacity:.8}.field:after{content:'';position:absolute;left:22px;right:22px;bottom:45px;height:1px;background:#293640}.field-caption{position:absolute;left:16px;top:12px;font-size:9px;letter-spacing:.15em;color:#b8c1c0;z-index:1}.enemies{position:absolute;inset:75px 28% 15px 18px;display:flex;align-items:center;justify-content:space-around;gap:8px;z-index:2}.enemy{width:132px;min-width:0;padding:3px 2px 8px;border:0;background:none;text-align:center;position:relative;color:var(--ink);border-radius:3px}.enemy:hover:not(:disabled) .enemy-title{color:var(--gold)}.enemy-figure{height:104px;display:flex;align-items:center;justify-content:center;position:relative;filter:drop-shadow(0 5px 0 #0008)}.enemy .pixel-sprite{width:112px;height:112px}.enemy.enemy-scout .pixel-sprite{width:88px;height:88px}.enemy.selected .enemy-figure:before{content:'▶';position:absolute;left:-4px;top:40%;color:var(--gold);font-size:18px}.enemy.selected .enemy-title{color:var(--gold)}.enemy-title{font-size:10px;font-weight:700;margin-top:8px;display:block}.enemy-stats{font-size:9px;color:#afbcd2;margin-top:4px;display:block}.enemy-hp{display:block;height:3px;width:54px;background:#303647;margin:6px auto 0}.enemy-hp i{display:block;height:100%;background:#b6ce9b}.enemy.dead{opacity:.22;filter:grayscale(1)}.enemy.dead .enemy-figure{transform:rotate(-10deg);opacity:.4}.player-formation{position:absolute;right:4%;top:67px;bottom:10px;width:22%;display:flex;align-items:center;flex-direction:column;justify-content:center;z-index:2}.hero-sprite{width:96px;height:120px;filter:drop-shadow(0 5px 0 #0008)}.hero-caption{font-size:9px;color:var(--muted);letter-spacing:.08em;margin:4px 0 8px}.hero-items{display:flex;gap:8px;align-items:center}.hero-items .item-art{width:24px;height:28px}.party-status{background:#12234e;padding:14px 14px 10px;border:1px solid #52618a}.party-name{font-weight:700;font-size:14px;color:#fff7db}.party-subtitle{font-size:9px;color:var(--muted);letter-spacing:.1em;margin:3px 0 12px}.hp-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:#b8c7dc;font-size:10px}.hp-text{font-size:22px;color:var(--ink);font-weight:700;letter-spacing:-1px}.hp-track{height:7px;background:#3e3444;margin:4px 0 12px}.hp-fill{height:100%;background:#e89684;transition:width .2s}.defense-stats{display:flex;gap:8px}.block-chip{font-size:10px;flex:1;padding:5px 0;border-bottom:1px solid #53678c;color:#c8dbf2}.block-chip.ward{color:#d3c6f0}.fire-chip{margin-top:6px;font-size:10px;color:#f6b57d}.equipped-list{display:grid;gap:6px;margin-top:12px}.equipped-row{display:flex;align-items:center;gap:7px;font-size:10px;color:#d5def0}.equipped-row .item-art{width:20px;height:24px;flex:none}.equipped-row small{font-size:9px;color:var(--gold);margin-left:auto}.intent-strip{display:grid;grid-template-columns:repeat(var(--enemy-count,3),minmax(0,1fr));gap:5px;margin-top:5px}.intent-card{border:1px solid #52618a;padding:10px 12px;background:#14224b;min-width:0}.intent-card.selected{border-color:var(--gold);background:#1e2d51}.intent-card.dead{opacity:.45}.intent-heading{display:flex;align-items:center;justify-content:space-between;gap:6px}.intent-heading .target-name{padding:0;background:none;color:#c1cee4;font-size:10px;text-align:left}.intent-heading .target-name:hover{color:var(--gold)}.intent-heading .detail-link{border:0;background:none;color:#9eafce;font-size:10px;padding:2px 0;text-decoration:underline;text-underline-offset:3px}.intent{color:#f0beae;font-size:11px;line-height:1.5;margin-top:6px;min-height:17px}.intent.calm{color:#b6d5d2}.intent-hint{font-size:9px;line-height:1.45;color:#bcc5d7;margin-top:5px}.intent-hint.interrupt{color:#f0d59c}.intent-status{font-size:9px;color:#c7b7ee;margin-top:4px}.intent-why{color:var(--gold);margin-bottom:8px}.interrupt-rule{margin-top:12px;padding:10px;border:1px solid #a48c5e;color:#f1dcaa}.interrupt-rule.ready{border-color:#8fb399;color:#bbe0b7}.timeline{display:flex;gap:6px;font-size:9px;color:var(--muted);margin-top:10px}.tick{padding:2px 5px;border:1px solid #44567f}.tick.active{color:var(--gold);border-color:#c7b888}
+/* Command windows stay separate from the physical cards. */
+.command-dock{display:grid;grid-template-columns:155px minmax(0,1fr) 170px;gap:4px;padding:5px;min-height:138px}.command-menu{display:flex;flex-direction:column;justify-content:center;gap:3px;border-right:1px solid #52618a;padding:8px}.command-menu .btn{background:transparent;border-color:transparent;text-align:left;border-radius:0;padding:5px;font-size:11px}.command-menu .btn:hover:not(:disabled){color:var(--gold);background:#263765}.command-menu .btn:before{content:'› ';color:var(--gold)}.command-menu .btn small{display:block;font-size:9px;color:#a9bad7;padding-left:13px}.preview-copy{padding:12px 16px;min-width:0;max-height:205px;overflow-y:auto}.preview-title{font-weight:700;color:var(--gold);font-size:13px;margin-bottom:7px}.preview-detail{font-size:11px;line-height:1.6;color:#d0daed}.preview-empty{font-size:14px;color:#f8e7bf;margin-bottom:7px}.preview-instruction{font-size:11px;color:#b4c0d9;line-height:1.7}.action-slots{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:10px;color:var(--muted)}.action-slot{border:1px dashed #6d7d9e;padding:4px 8px;color:#d4def1}.action-slot.filled{border-style:solid;border-color:var(--gold);color:var(--gold)}.action-slot.partner.filled{border-color:#b0d9b9;color:#c5e5b7}.commit-area{border-left:1px solid #52618a;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:12px}.commit-area .btn{width:100%;padding:12px 8px}.commit-area p{font-size:9px;line-height:1.6;color:var(--muted);text-align:center}.refill-choice{display:block;margin-top:8px;font-size:10px;color:var(--gold)}.refill-choice select{margin-left:5px;max-width:100%;font-size:10px}.hand-title{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:6px 0 4px}.hand-title h2{font-size:14px;color:var(--ink)}.hand-title p{font-size:10px;color:var(--muted)}.status-message{color:#c0cae0;font-size:10px;margin:0 0 6px;min-height:15px}.hands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}.hand-panel{min-width:0}.hand-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 10px;padding:0 2px}.owner{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#d4d6e1;font-weight:700;display:flex;align-items:center;gap:5px}.owner .item-art{width:20px;height:24px}.deckcount{font-size:9px;color:#8f9bb9}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch;padding-top:8px}.card{--card-accent:#6d94b6;--card-dark:#233951;--card-paper:#ece8d4;width:100%;min-width:0;position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;border:1px solid #b9ad8a;border-radius:9px;padding:7px;color:#292d35;background:#e4dcc5;box-shadow:0 2px 0 #b4a589,0 5px 0 #695e52,0 8px 9px #0007;min-height:338px;transition:transform .14s,box-shadow .14s;isolation:isolate}.card:before{content:'';position:absolute;inset:4px;border:1px solid #9c9073;border-radius:6px;pointer-events:none;z-index:0}.card>*{position:relative}.card:not(:disabled):hover{transform:translateY(-7px);box-shadow:0 2px 0 #b4a589,0 5px 0 #695e52,0 12px 18px #0009;z-index:3}.card.selected-lead{outline:3px solid var(--gold);outline-offset:3px;transform:translateY(-9px);z-index:4}.card.selected-partner{outline:3px solid #a7d5b3;outline-offset:3px;transform:translateY(-9px);z-index:4}.card.unavailable{opacity:.47}.card:disabled{opacity:.65}.selection-ribbon{position:absolute;left:50%;top:-21px;transform:translateX(-50%);font-size:9px;font-weight:700;letter-spacing:.12em;background:var(--gold);color:#242a38;padding:3px 9px;white-space:nowrap;border-radius:2px;z-index:2}.selected-partner .selection-ribbon{background:#a7d5b3}.card-top{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:5px 4px 6px;min-height:29px}.card-name{font-size:12px;font-weight:700;letter-spacing:-.4px;line-height:1.2;color:#272c35}.card-seal{color:var(--card-dark);font-size:9px;font-weight:700;border:1px solid #b3a68a;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;flex:none}.card-art{height:96px;background:var(--card-dark);border:3px solid var(--card-accent);border-radius:3px;overflow:hidden;position:relative}.card-art svg{width:100%;height:100%;display:block}.card-type{background:var(--card-accent);color:#111d2e;font-size:8px;text-transform:uppercase;letter-spacing:.045em;font-weight:700;padding:4px 6px;line-height:1.35;min-height:19px}.card-rules{display:flex;flex-direction:column;flex:1;background:#f3eedf;border:1px solid #c8bea7;border-top:0;padding:8px 7px 6px}.card-rule-label{display:block;font-size:8px;letter-spacing:.13em;text-transform:uppercase;color:#65645c;font-weight:700;margin-bottom:3px}.card-lead{font-size:11px;line-height:1.45;color:#2b3037;margin-bottom:8px}.support{border-top:1px solid #ccc8b4;padding-top:6px;font-size:10px;line-height:1.4;color:#3d4c43;margin-top:auto}.support .card-rule-label{color:#44604b}.card-footer{display:flex;justify-content:space-between;gap:4px;font-size:8px;line-height:1.3;text-transform:uppercase;letter-spacing:.08em;padding:6px 3px 1px;color:#676354}.card-full-rules{font-size:10px;line-height:1.5;margin-top:10px;color:#ced8ea}.card-full-rules summary{cursor:pointer;color:#b8c7df}.card-full-rules p{margin-top:8px}.card-full-rules b{color:var(--gold)}
+/* Reference material stays available outside the primary decision area. */
+.battle-notes{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin-top:20px}.notes-panel{border-top:1px solid #37435f;padding-top:12px;min-width:0}.notes-panel summary{cursor:pointer;list-style:none;font-size:11px;color:#aebbd5;display:flex;justify-content:space-between}.notes-panel summary:after{content:'+';color:var(--gold)}.notes-panel[open] summary:after{content:'−'}.notes-panel summary::-webkit-details-marker{display:none}.log{display:flex;flex-direction:column;gap:7px;max-height:230px;overflow:auto;margin-top:12px}.log-entry{font-size:10px;color:#a8b7d0;border-left:2px solid #3d5074;padding-left:9px;line-height:1.5}.log-entry strong{color:#d6dfee}.log-entry.latest{border-color:var(--gold);color:#dbe2ed}.deck-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:10px}.deck-name{display:flex;align-items:center;gap:6px;color:#e1e4eb}.deck-name .item-art{width:20px;height:24px}.counts,.pile-details{font-size:9px;color:#95a7c6}.pile-details{margin-top:3px;padding-bottom:8px;border-bottom:1px solid #2a3852}.footer-note{font-size:9px;color:#7788a8;text-align:center;margin-top:26px;letter-spacing:.06em}.book-backdrop{position:fixed;inset:0;z-index:20;overflow:auto;background:#090e1bf7;padding:26px}.card-book{max-width:1240px;margin:0 auto;padding:24px;background:#111c38;border:2px solid var(--line);border-radius:5px;box-shadow:inset 0 0 0 2px #465785}.book-head{display:flex;align-items:start;justify-content:space-between;gap:16px;border-bottom:1px solid #53668b;padding-bottom:18px;margin-bottom:24px}.book-head h2{font-size:20px;color:var(--gold)}.book-subtitle{font-size:11px;color:var(--muted);margin-top:6px}.book-sections{display:flex;flex-direction:column;gap:32px}.book-section{min-width:0}.book-section h3{display:flex;align-items:center;gap:8px;font-size:14px;color:#f1e6c8}.book-section h3 .item-art{width:28px;height:32px}.book-section h3 span{font-size:9px;letter-spacing:.08em;color:var(--muted);margin-left:auto}.item-archetype{font-size:10px;color:#98accb;margin:4px 0 15px}.book-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:start}.book-card{min-width:0}.book-card .card{min-height:350px;cursor:default}.book-card .card:hover{transform:none}.combo-reference{margin-top:32px;border-top:1px solid #53668b;padding-top:20px}.combo-reference h3{font-size:15px;color:var(--gold);margin-bottom:8px}.combo-note{font-size:11px;line-height:1.6;color:#adbed6;margin:6px 0 14px}.combo-layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}.combo-matrix-wrap{overflow:auto;max-height:65vh;border:1px solid #617699;background:#0c1830}.combo-matrix{display:grid;grid-template-columns:128px repeat(30,58px);width:max-content;min-width:100%;font:700 9px var(--mono);grid-auto-rows:minmax(46px,auto)}.combo-corner,.combo-colhead,.combo-rowhead,.combo-cell{border-right:1px solid #374e73;border-bottom:1px solid #374e73;display:grid;place-items:center;min-height:46px}.combo-corner,.combo-rowhead{position:sticky;left:0;z-index:2;background:#172b4f;color:#dce3ed;justify-items:start;padding:0 7px}.combo-corner{z-index:3;color:var(--gold)}.combo-colhead{background:#172b4f;color:#b9cde4;font-size:9px;writing-mode:vertical-rl;transform:rotate(180deg);height:65px}.combo-rowhead{font-size:9px;white-space:nowrap}.combo-rowhead.group-start{border-top:2px solid #ac9b76}.combo-cell{width:58px;color:#b8d4ef;background:#19375a;font-size:9px;padding:3px;overflow-wrap:anywhere}.combo-cell:hover{background:#31547a;outline:2px solid var(--gold);outline-offset:-2px}.combo-cell.same{background:#101b30;color:#586c8b}.combo-detail{padding:16px;background:#192b50;border:1px solid #7184a5}.combo-detail h4{font-size:13px;color:var(--gold);margin:0 0 12px}.combo-detail p{font-size:11px;line-height:1.6;color:#c4d1e5;margin-top:10px}.combo-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:10px;color:#a5b7d0;margin-top:14px}.combo-legend b{color:var(--gold)}.trio-table{overflow:auto}.trio-table table{border-collapse:collapse;width:100%;min-width:620px;font-size:11px;line-height:1.6}.trio-table td,.trio-table th{text-align:left;padding:11px;border-bottom:1px solid #3a5076;vertical-align:top}.trio-table th{color:var(--gold)}.trio-table td:first-child{width:240px}.trio-table td{color:#c5d1e5}.modal-backdrop{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:#050914e8;padding:20px}.modal{width:min(650px,100%);max-height:90vh;overflow:auto;padding:24px;border:2px solid var(--line);border-radius:5px;background:#14234c;box-shadow:inset 0 0 0 2px #465785}.modal h2{color:var(--gold);font-size:18px;margin-bottom:16px}.modal h3{font-size:13px;margin:18px 0 6px;color:#f2e4bf}.modal p,.modalBody{font-size:12px;line-height:1.7;color:#cbd6e9}.modal p+p{margin-top:12px}.modal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:90vw;z-index:40;background:#ead197;color:#20243a;border:2px solid #fff0ca;border-radius:4px;box-shadow:0 5px 16px #0008;padding:12px 18px;font-size:12px}
+@media(min-width:1450px){.app{padding-top:36px}.field{min-height:280px}.card{min-height:350px}.card-art{height:110px}}
+@media(max-width:1080px){.app{padding:20px}.top h1{font-size:18px}.kit-summary{display:none}.battle-body{grid-template-columns:minmax(0,1fr) 190px}.party-status{padding:12px}.hands{gap:12px}.cards{gap:8px}.card{padding:6px;min-height:356px}.card-art{height:82px}.card-name{font-size:11px}.card-lead{font-size:10px}.support{font-size:10px}.loadout-options{grid-template-columns:repeat(3,minmax(0,1fr))}.book-cards{grid-template-columns:repeat(3,minmax(0,1fr))}.hero-sprite{width:80px;height:100px}.enemy .pixel-sprite{width:92px;height:92px}.enemy.enemy-scout .pixel-sprite{width:72px;height:72px}}
+@media(max-width:800px){.top{align-items:flex-start;gap:12px}.top .head-actions{justify-content:flex-end;gap:0}.top .btn{font-size:10px;padding:6px}.battle-body{grid-template-columns:1fr}.party-status{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;padding:12px}.party-identity{grid-column:1}.party-health{grid-column:2;grid-row:1}.party-subtitle{margin-bottom:0}.equipped-list{grid-column:1;grid-row:2;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 12px}.equipped-row{font-size:9px}.equipped-row small{display:none}.defense-group{grid-column:2;grid-row:2}.party-status .timeline{display:none}.hp-text{font-size:18px}.hp-track{margin-bottom:3px}.field{min-height:240px}.command-dock{grid-template-columns:128px minmax(0,1fr) 135px}.preview-copy{padding:12px}.hands{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}.card{min-height:340px}.card-art{height:106px}.card-lead{font-size:11px}.book-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.combo-layout{grid-template-columns:1fr}}
+@media(max-width:560px){.app{padding:14px 12px 32px}.top{display:block;margin-bottom:16px}.top h1{font-size:19px}.top .head-actions{margin-top:12px;justify-content:flex-start;gap:10px}.sigil{font-size:25px}.top .btn{font-size:11px;padding:4px 0}.setup-toolbar{align-items:start}.encounters{display:block;min-width:0}.encounters label{display:block;margin-bottom:4px}.encounters select{max-width:185px;padding-right:10px}.setup-actions .btn{font-size:10px;padding:8px}.setup-actions{padding-top:18px}.field-head{align-items:start;padding:8px}.encounter-heading{display:block}.encounter-heading .eyebrow{margin-top:4px}.encounter-name{font-size:13px}.turn-label{font-size:10px;padding-top:2px}.field{min-height:223px}.enemies{inset:76px 27% 8px 5px;gap:0;align-items:center}.enemy-figure{height:70px}.enemy .pixel-sprite{width:74px;height:74px}.enemy.enemy-scout .pixel-sprite{width:58px;height:58px}.enemy-title{font-size:8px;line-height:1.4}.enemy-stats{font-size:8px}.enemy-hp{width:35px}.enemy.selected .enemy-figure:before{left:0;font-size:12px}.player-formation{top:65px;right:1%;width:25%}.hero-sprite{width:64px;height:80px}.hero-caption{font-size:8px}.hero-items{gap:3px}.hero-items .item-art{width:18px;height:22px}.intent-strip{grid-template-columns:1fr}.intent-card{padding:8px 10px;display:grid;grid-template-columns:110px 1fr;column-gap:10px}.intent-heading{align-items:start;flex-direction:column;gap:3px;grid-row:span 3}.intent-heading .target-name{font-size:9px}.intent-heading .detail-link{font-size:9px}.intent{margin:0;font-size:10px}.intent-hint{margin-top:3px}.intent-status{margin-top:3px}.command-dock{grid-template-columns:1fr 125px}.command-menu{grid-column:1/-1;border-right:0;border-bottom:1px solid #52618a;flex-direction:row;justify-content:space-between;padding:4px}.command-menu .btn{font-size:10px;padding:5px}.command-menu .btn small{font-size:8px;padding-left:0}.preview-copy{padding:10px;max-height:230px}.commit-area{padding:8px}.commit-area p{font-size:8px}.preview-detail{font-size:10px}.preview-empty{font-size:12px}.preview-instruction{font-size:10px}.action-slots{flex-wrap:wrap}.hand-title{align-items:baseline;margin-top:10px}.hand-title p{font-size:8px}.status-message{font-size:9px}.hands{grid-template-columns:1fr;gap:24px}.cards{gap:14px}.card{min-height:336px}.card-art{height:112px}.card-name{font-size:13px}.card-type{font-size:9px}.card-lead{font-size:12px}.support{font-size:11px}.deckcount{font-size:10px}.owner{font-size:11px}.loadout-options{grid-template-columns:repeat(2,minmax(0,1fr))}.loadout-footer{align-items:start;flex-direction:column}.battle-notes{grid-template-columns:1fr}.book-backdrop{padding:8px}.card-book{padding:14px}.book-head h2{font-size:18px}.book-subtitle{font-size:10px}.book-cards{gap:10px}.book-card .card{min-height:365px}.book-card .card-art{height:90px}.book-card .card-lead{font-size:10px}.book-card .support{font-size:10px}.book-card .card-name{font-size:11px}.book-card .card-type{font-size:8px}.book-section h3{font-size:13px}.combo-matrix-wrap{max-height:50vh}.modal{padding:20px}.modal h2{font-size:16px}.modal p{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* Scouts occupy a vertical formation beside the larger ground enemies. */
+.field.has-scouts{min-height:max(260px,calc(95px + var(--scout-count,0)*84px))}
+.scout-column{display:flex;flex-direction:column;gap:8px;width:168px;max-width:56%;flex-shrink:0;align-items:stretch}
+.scout-column:only-child{max-width:100%}
+.scout-column .enemy{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:6px;align-content:center;align-items:center;width:100%;min-height:76px;padding:6px 2px;text-align:left}
+.scout-column .enemy-figure{grid-column:1;grid-row:1/4;height:64px}
+.scout-column .enemy.enemy-scout .pixel-sprite{width:64px;height:64px}
+.scout-column .enemy-title,.scout-column .enemy-stats,.scout-column .enemy-hp{grid-column:2;margin-left:0;margin-right:0}
+.scout-column .enemy-title{margin-top:0}
+.scout-column .enemy-hp{width:42px}
+.scout-column .enemy.selected .enemy-figure:before{left:-9px}
+@media(max-width:560px){.scout-column{width:132px}.scout-column .enemy{grid-template-columns:52px minmax(0,1fr);column-gap:3px}.scout-column .enemy-figure{height:52px}.scout-column .enemy.enemy-scout .pixel-sprite{width:52px;height:52px}.scout-column .enemy.selected .enemy-figure:before{left:-5px}}
+
+#runScreen{max-width:1040px;margin:20px auto 60px}.title-screen,.stop-screen{text-align:center;padding:52px 28px}.title-screen h2{font-size:clamp(32px,6vw,60px);letter-spacing:-1.5px;line-height:1.05;color:var(--gold);margin:20px 0}.title-screen p,.run-setup p,.route-heading p,.stop-screen p,.result-screen p{color:#c3cee2;line-height:1.7}.intro{font-size:22px}.title-star,.stop-art{color:#f1d491;font-size:72px;text-shadow:5px 5px #192349;margin-bottom:20px}.title-actions{max-width:360px;margin:28px auto;display:grid;gap:12px}.title-actions .btn{min-height:50px}.playtest-note{font-size:13px;border-top:1px solid #4b5c86;padding-top:22px;margin-top:28px}.run-setup,.route-panel,.result-screen{padding:30px}.run-setup h2,.route-heading h2,.result-screen h2,.stop-screen h2{font-size:clamp(23px,4vw,34px);color:#f2e1b1;line-height:1.25;margin:12px 0}.run-setup .loadout-options{margin:20px 0}.seed-label{display:block;margin:24px 0;color:#e4e9ef}.seed-label small{display:block;color:#acbbd5;margin:5px 0 10px}.seed-label input{display:block;width:100%;max-width:440px;border:2px solid #67799f;padding:12px;background:#111b35;color:#f1e9d5;font:inherit}.run-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.stop-screen .run-actions{justify-content:center}.save-note{font-size:12px;color:#b9c6dd!important;margin-top:12px}.route-heading{display:flex;align-items:center;justify-content:space-between;gap:18px}.route-health{font-size:42px;color:#d5ecb3;white-space:nowrap}.route-health small{font-size:16px}.route-kit{display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:#d8e3f4;font-size:14px;margin:10px 0 24px}.route-kit svg{width:25px;height:25px}.path-map{position:relative;max-width:760px;margin:0 auto}.path-lines{position:absolute;inset:0;width:100%;height:100%;stroke:#6882ab;stroke-width:.55;stroke-dasharray:1.1 1.4;fill:none;pointer-events:none}.map-row{position:relative;height:154px;display:flex;align-items:flex-start;justify-content:center;gap:16px;padding:12px 0 18px}.map-node{display:flex;align-items:center;text-align:left;gap:12px;min-height:112px;width:calc(50% - 8px);padding:12px;background:#172646;border:2px solid #536789;border-radius:8px;color:#d0dbec;font-family:inherit;position:relative;box-shadow:3px 3px 0 #081225;opacity:1}.node-icon{font-size:28px;color:#a5b7d4;min-width:30px;text-align:center}.node-copy{display:flex;flex-direction:column;gap:4px}.node-state{font-size:9px;letter-spacing:1.1px;color:#b0c1dd}.node-copy strong{font-size:17px;color:#e6edf8}.node-copy small{font-size:11px;line-height:1.4}.node-threat{color:#98aeca}.map-node.reachable{border-color:#f0d38e;background:#283b5c;cursor:pointer;box-shadow:0 0 0 3px #ecd39322,3px 3px #081225}.map-node.reachable:hover{transform:translateY(-3px);background:#35496b}.reachable .node-state,.reachable .node-icon{color:#f9dc8f}.map-node.visited{border-color:#799c86;background:#21372f}.visited .node-icon{color:#b9e0b3}.map-node.skipped{opacity:.35}.rest-node .node-icon{color:#efce90}.boss-node{border-color:#a8839a;background:#352741}.boss-node .node-icon{color:#f0b9c0}.healing-number{font-size:48px;color:#d5ecb3;line-height:1.4;margin:24px 0}.healing-number span{font-size:26px;color:#98accd;margin:0 12px}.healing-number small{display:block;font-size:15px;color:#c0cce1}.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:25px 0}.result-stats>div{background:#142340;border:1px solid #596d92;padding:20px 12px;text-align:center}.result-stats strong{display:block;font-size:28px;color:#efd497}.result-stats small{display:block;font-size:10px;letter-spacing:1px;margin-top:10px}.history-scroll{overflow:auto;margin:24px 0}.run-history{width:100%;border-collapse:collapse;font-size:13px}.run-history th{text-align:left;color:#e9cf94;font-size:10px;letter-spacing:.6px}.run-history th,.run-history td{border-bottom:1px solid #3c5076;padding:12px 8px;white-space:nowrap}.summary-copy{width:100%;min-height:280px;background:#101c32;color:#e6edf5;padding:12px;font:14px/1.6 monospace}.run-battle-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;color:#efcf8b;margin:12px 0}.run-battle-bar .btn{font-size:12px}.menu-home{font-size:12px}.btn:focus-visible,.map-node:focus-visible,.loadout-option:focus-visible,input:focus-visible{outline:3px solid #fff2be;outline-offset:4px}
+@media(max-width:640px){.run-setup,.route-panel,.result-screen{padding:20px 12px}.title-screen,.stop-screen{padding:32px 18px}.route-heading{align-items:flex-start}.route-health{font-size:32px}.route-health small{font-size:12px}.map-row{gap:8px}.map-node{width:calc(50% - 4px);gap:5px;padding:10px 7px;min-height:122px}.map-node .node-icon{font-size:20px;min-width:20px}.node-copy strong{font-size:14px}.node-copy small{font-size:10px}.node-state{font-size:8px;letter-spacing:.6px}.node-threat{display:none}.result-stats{gap:5px}.result-stats strong{font-size:23px}.result-stats>div{padding:15px 5px}.run-battle-bar{font-size:10px}.route-kit{font-size:12px;gap:5px}.route-kit svg{width:20px;height:20px}}
+
+/* Keep combat decisions in one view; reference screens keep their large cards. */
+.combat-active{max-width:1440px;padding:10px 18px 20px}
+.combat-active .top{margin-bottom:6px;gap:12px}
+.combat-active .brand{gap:8px}.combat-active h1{font-size:16px}
+.combat-active .sigil{font-size:25px}.combat-active .brand .eyebrow{font-size:8px}
+.combat-active .head-actions{gap:16px;margin-top:0}.combat-active .head-actions .btn{font-size:11px;padding:5px 0}
+.combat-active .setup-toolbar{margin:4px 0 6px}.run-active .setup-toolbar{display:none}
+.combat-active .run-battle-bar{margin:4px 0 6px;font-size:10px;min-height:25px}
+.combat-active .run-battle-bar .btn{padding:4px 10px;font-size:10px}
+.combat-active .board{gap:8px}.combat-active .battle-shell{position:sticky;top:0;z-index:4;background:#12234e;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:4px}
+.combat-active .field-head{grid-column:1/-1;padding:5px 9px;gap:8px}
+.combat-active .encounter-name{font-size:14px}.combat-active .encounter-heading .eyebrow{font-size:9px}
+.combat-active .turn-label{font-size:11px}.combat-active .pressure-banner{grid-column:1/-1;padding:3px 9px;background:#152444;color:#b2c4da;font-size:10px;line-height:1.4}
+.combat-active .pressure-banner.rising{color:#ffe1a4;background:#493122;border-left:3px solid #f2bb66}
+.combat-active .battle-body{grid-column:1;grid-row:3;margin:0;grid-template-columns:minmax(0,1fr) 145px;gap:4px;align-items:stretch}
+.combat-active .field,.combat-active .field.has-scouts{min-height:max(222px,calc(72px + var(--scout-count,0)*56px));height:auto;align-self:stretch}
+.combat-active .field:after{bottom:64px}
+.combat-active .landscape{height:30px}.combat-active .field-caption{top:9px;font-size:8px}
+.combat-active .enemies{inset:28px 27% 28px 15px;gap:8px}
+.combat-active .enemy-figure{height:70px}.combat-active .enemy .pixel-sprite{width:80px;height:70px}
+.combat-active .enemy-title{font-size:9px}.combat-active .enemy-stats{font-size:9px}.combat-active .enemy-hp{height:3px;margin-top:3px}
+.combat-active .scout-column{width:235px;gap:4px}.combat-active .scout-column:only-child{max-width:100%}
+.combat-active .enemy-unit{display:flex;flex-direction:column;align-items:center;gap:5px;width:140px;min-width:0}
+.combat-active .enemy-unit>.enemy{width:100%}
+.combat-active .scout-column .enemy-unit{display:grid;grid-template-columns:125px minmax(0,1fr);align-items:center;gap:4px;min-height:52px;width:100%}
+.combat-active .enemy-ability{font-family:inherit;font-size:10px;line-height:1.35;text-align:center;color:#ffd0c1;background:#40212d;border:1px solid #ad6572;border-bottom:1px dotted currentColor;border-radius:4px;padding:5px 7px;max-width:100%;cursor:help}
+.combat-active .enemy-ability.magic,.combat-active .enemy-ability.calm{color:#ffd0c1;border-color:#ad6572}.combat-active .enemy-ability.interrupted{color:#dfbdc5;border-color:#8a6578}.combat-active .enemy-ability:before{content:"◆";color:#ed8d9c;font-size:6px;margin-right:5px;vertical-align:middle}
+.combat-active .enemy-ability:hover,.combat-active .enemy-ability:focus-visible{background:#613144;outline:2px solid #ffb7b6;outline-offset:2px}
+.combat-active .scout-column .enemy{grid-template-columns:50px minmax(0,1fr);column-gap:5px;min-height:52px;padding:1px 2px}
+.combat-active .scout-column .enemy-figure{height:48px}.combat-active .scout-column .enemy.enemy-scout .pixel-sprite{width:48px;height:48px}
+.combat-active .player-formation{top:32px;bottom:24px;right:3%;width:23%}
+.combat-active .hero-sprite{width:61px;height:77px}.combat-active .hero-caption{font-size:8px}.combat-active .hero-items{gap:3px;margin-top:5px}
+.combat-active .hero-items .item-art{width:19px;height:23px}
+.combat-active .party-status{padding:8px;display:flex;flex-direction:column;gap:5px}
+.combat-active .party-identity,.combat-active .timeline{display:none}
+.combat-active .hp-line{margin:0 0 4px}.combat-active .hp-text{font-size:19px}.combat-active .hp-track{height:7px}
+.combat-active .defense-stats{gap:5px}.combat-active .block-chip{font-size:10px;padding:5px 3px}
+.combat-active .equipped-list{display:grid;gap:4px;margin-top:3px}.combat-active .equipped-row{font-size:10px;gap:5px}
+.combat-active .equipped-row .item-art{width:19px;height:19px}.combat-active .equipped-row small{font-size:9px}
+.combat-active .detail-link{font-size:9px}
+.combat-active .hand-title{margin:2px 0;gap:8px}.combat-active .hand-title h2{font-size:12px}.combat-active .hand-title p{font-size:9px}
+.combat-active .status-message{font-size:10px;min-height:13px;margin:0 0 3px}
+.combat-active .hands{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.combat-active .hand-area{padding-bottom:4px}
+.combat-active .hand-panel{display:grid;grid-template-rows:auto 1fr;gap:6px}
+.combat-active .hand-head{padding:0 2px 3px;min-height:22px;margin:0}.combat-active .owner{font-size:11px}.combat-active .owner .item-art{width:20px;height:20px}
+.combat-active .deckcount{font-size:9px}.combat-active .cards{gap:8px;padding-top:0;height:auto;min-height:0}
+.combat-active .hands .card{min-height:234px;padding:5px;border-radius:7px}
+.combat-active .hands .card-top{min-height:23px;padding:3px}.combat-active .hands .card-name{font-size:12px;letter-spacing:-.2px}
+.combat-active .hands .card-art{height:46px;flex-shrink:0;border-width:2px}.combat-active .hands .card-art svg{height:100%;width:100%}
+.combat-active .hands .card-type{font-size:8px;min-height:15px;padding:2px 4px}
+.combat-active .hands .card-rules{padding:5px}.combat-active .hands .card-rule-label{font-size:8px;margin-bottom:2px}
+.combat-active .hands .card-lead{font-size:11px;line-height:1.3;margin-bottom:5px}
+.combat-active .hands .support{font-size:10px;line-height:1.3;padding-top:4px}
+.combat-active .hands .card-footer{display:none}.combat-active .hands .card-rules{padding-bottom:8px}.combat-active .hands .selection-ribbon{font-size:8px;padding:3px 5px;top:30px}
+.combat-active .hands .card:hover{transform:translateY(-2px)}
+.combat-active .command-dock{grid-template-columns:166px minmax(0,1fr) 145px;gap:4px;min-height:86px;margin-top:10px;position:sticky;bottom:6px;z-index:5;background:#12234e}
+.combat-active .command-menu{padding:5px 7px;gap:4px;grid-column:auto;flex-direction:column;border-bottom:0;border-right:1px solid #52618a}
+.combat-active .command-menu .btn{font-size:10px;padding:5px 4px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;white-space:nowrap}
+.combat-active .command-menu .btn:before{display:none}
+.combat-active .command-menu .btn small{font-size:8px;padding-left:0;white-space:nowrap}
+.combat-active .preview-copy{padding:8px 14px;max-height:none;overflow:visible}
+.combat-active .action-slots{gap:5px;margin-bottom:3px;flex-wrap:wrap}.combat-active .action-slot{font-size:10px;padding:3px 5px}
+.combat-active .effect-line{font-size:11px;line-height:1.4;color:#e2e8f3}.combat-active .response-line{font-size:11px;line-height:1.4;color:#c9dfa5;margin-top:3px}.combat-active .response-line.lethal{color:#ffafa9;font-weight:bold}
+.combat-active .refill-choice{font-size:10px;margin-top:3px}.combat-active .refill-choice select{padding:2px 4px;font-size:10px;max-width:180px}
+.combat-active .preview-empty{font-size:12px;margin-top:8px}.combat-active .preview-instruction{font-size:10px;line-height:1.4;margin:5px 0}
+.combat-active .commit-area{padding:6px;gap:5px}.combat-active .commit-area .btn{font-size:12px;padding:10px 5px}.combat-active .commit-area p{font-size:8px;margin:0}
+.combat-active .battle-notes{margin-top:8px;gap:8px}.combat-active .notes-panel>summary{padding:6px 10px;font-size:10px}.combat-active .footer-note{display:none}
+@media(min-width:1100px) and (min-height:850px){.combat-active .field,.combat-active .field.has-scouts{min-height:max(242px,calc(82px + var(--scout-count,0)*56px))}.combat-active .hands .card-art{height:70px}.combat-active .hands .card{min-height:260px}.combat-active .board{gap:12px}}
+@media(max-width:1000px){.combat-active{padding:8px 10px 18px}.combat-active .battle-body{grid-template-columns:minmax(0,1fr) 120px}.combat-active .hands{gap:9px}.combat-active .deckcount{font-size:8px}.combat-active .hands .card-name{font-size:11px}.combat-active .hands .card-art{height:38px}.combat-active .scout-column{max-width:65%;width:235px}.combat-active .scout-column .enemy-unit{grid-template-columns:125px minmax(0,1fr);gap:4px}.combat-active .scout-column .enemy-stats{font-size:8px}}
+@media(max-width:760px){
+ .combat-active .top{align-items:center;display:flex;flex-wrap:wrap}.combat-active .top .brand{display:none}.combat-active .head-actions{width:100%;justify-content:space-between;gap:10px}
+ .combat-active .battle-shell{position:sticky;top:0;z-index:4;background:#12234e}
+ .combat-active .battle-body{grid-template-columns:1fr;grid-template-rows:auto auto;gap:3px}.combat-active .field,.combat-active .field.has-scouts{min-height:max(200px,calc(60px + var(--scout-count,0)*52px))}
+ .combat-active .scout-column{width:220px;max-width:70%}.combat-active .scout-column .enemy-unit{display:grid;grid-template-columns:100px minmax(0,1fr);gap:3px;min-height:48px}.combat-active .enemy-unit{width:100px}.combat-active .enemy-ability{font-size:9px;padding:3px 6px}
+ .combat-active .landscape{height:20px}.combat-active .enemies{inset:20px 24% 24px 8px}.combat-active .player-formation{top:19px}.combat-active .scout-column .enemy{min-height:46px;grid-template-columns:42px minmax(0,1fr)}.combat-active .scout-column .enemy-figure,.combat-active .scout-column .enemy.enemy-scout .pixel-sprite{height:40px;width:40px}
+ .combat-active .hero-items,.combat-active .hero-caption,.combat-active .equipped-list{display:none}.combat-active .hero-sprite{width:45px;height:58px}
+ .combat-active .party-status{flex-direction:row;align-items:center;padding:4px 7px;gap:10px}.combat-active .party-health{flex:1}.combat-active .hp-text{font-size:14px}.combat-active .hp-line{font-size:9px;margin-bottom:2px}.combat-active .hp-track{height:3px}.combat-active .block-chip{font-size:9px;padding:2px}
+ .combat-active .encounter-heading .eyebrow{display:none}.combat-active .encounter-name{font-size:11px}.combat-active .turn-label{font-size:9px}.combat-active .pressure-banner{font-size:9px}
+ .combat-active .hands{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:14px;padding:3px 4px 12px}.combat-active .hand-panel{flex:0 0 310px;scroll-snap-align:start}.combat-active .hands .card{min-height:242px}.combat-active .hands .card-art{height:45px}
+ .combat-active .hand-title p{font-size:8px}.combat-active .hand-title p:after{content:' · SWIPE ITEMS'}
+ .combat-active .command-dock{grid-template-columns:1fr 117px;bottom:0}.combat-active .command-menu{grid-column:1/-1;flex-direction:row;border-right:0;border-bottom:1px solid #52618a;padding:3px}
+ .combat-active .command-menu .btn{font-size:10px;padding:4px}.combat-active .command-menu .btn small{display:none}.combat-active .preview-copy{padding:5px}.combat-active .commit-area{padding:5px}.combat-active .effect-line,.combat-active .response-line{font-size:10px}
+}
+@media(max-width:440px){.combat-active .scout-column .enemy{grid-template-columns:38px minmax(0,1fr);column-gap:2px}.combat-active .scout-column .enemy-figure,.combat-active .scout-column .enemy.enemy-scout .pixel-sprite{width:36px;height:36px}.combat-active .enemy-title,.combat-active .enemy-stats{font-size:8px}.combat-active .enemy .pixel-sprite{width:44px;height:48px}.combat-active .enemies{left:2px;right:21%;gap:2px}.combat-active .enemy-figure{height:48px}.combat-active .player-formation{right:0;width:22%}.combat-active .hero-sprite{width:30px;height:42px}.combat-active .run-battle-bar{font-size:9px}.combat-active .pressure-banner{font-size:8px}}
+
+/* A viewport-level tooltip avoids clipping at the battlefield's edges. */
+.ability-tooltip{position:fixed;z-index:2000;width:330px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;padding:14px 16px;background:#14213b;color:#dce7f7;border:1px solid #b7c8e5;border-radius:6px;box-shadow:0 8px 28px #0009;font-size:12px;line-height:1.55}
+.ability-tooltip-owner{font-size:10px;color:#a6b8d3;letter-spacing:.05em;margin-bottom:5px}.ability-tooltip>strong{display:block;color:#ffc0b6;font-size:13px;margin-bottom:9px}.ability-tooltip .intent-why{margin-bottom:8px;color:#b4c7e2}.ability-tooltip p{margin:9px 0 0}.ability-tooltip .interrupt-rule{margin-top:10px;padding-top:8px;border-top:1px solid #4b6083}.ability-tooltip-status{color:#b8dfa9}
+
+/* Instructions remain announced; the preview repeats them visually beside Play. */
+.combat-active .status-message{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* Small, local bursts communicate actual HP damage on either side. */
+.battle-effects{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+.damage-burst{--hit-color:#ffda83;--hit-second:#fff0c3;position:absolute;width:0;height:0;pointer-events:none}
+.damage-burst.party-hit{--hit-color:#ff8c89;--hit-second:#ffd1b1}
+.hit-ring{position:absolute;left:-12px;top:-12px;width:24px;height:24px;border:2px solid var(--hit-color);border-radius:50%;opacity:0;animation:hit-ring .36s var(--hit-delay,0ms) ease-out both}
+.hit-spark{position:absolute;left:-2px;top:-2px;width:4px;height:4px;background:var(--hit-color);box-shadow:0 0 5px var(--hit-second);opacity:0;animation:hit-spark .4s var(--hit-delay,0ms) ease-out both}
+.hit-spark:nth-of-type(2n){width:3px;height:6px;background:var(--hit-second)}
+.hit-number{position:absolute;left:0;top:-24px;transform:translateX(-50%);font-size:18px;font-weight:700;line-height:1;color:var(--hit-color);text-shadow:2px 2px #101323,-1px -1px #101323;opacity:0;animation:hit-number .44s var(--hit-delay,0ms) ease-out both}
+.hit-flash{animation:hit-flash .28s var(--hit-delay,0ms) ease-out}
+@keyframes hit-spark{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--spark-angle)) scale(.2)}}
+@keyframes hit-ring{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}
+@keyframes hit-number{0%{opacity:0;transform:translate(-50%,8px)}15%,65%{opacity:1}100%{opacity:0;transform:translate(-50%,-13px)}}
+@keyframes hit-flash{0%,100%{filter:brightness(1)}30%{filter:brightness(1.8)}}
+@media(prefers-reduced-motion:reduce){.hit-spark,.hit-ring{display:none}.hit-number{animation:none;opacity:1}.hit-flash{animation:none}}
+
+/* Pair and discard: one sequence, with a distinct cost slot. */
+.combat-active .turn-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:5px 0 9px;padding:6px 8px;border:1px solid #4d6086;background:#101d37;border-radius:5px}
+.turn-steps{display:flex;gap:5px}.turn-steps span{padding:5px 8px;font-size:10px;border:1px solid #50617b;border-radius:4px;color:#a8bad3}
+.turn-steps span[aria-current=step]{border-color:#e2c780;color:#f4dfaa}.turn-steps span.complete{background:#263c50;color:#d1e0bc;border-color:#759085}
+#cardBudget{font-size:10px;color:#ead8a3;white-space:nowrap}.turn-help{font-size:10px;line-height:1.4;flex:1;min-width:190px;color:#b7c8e0}
+.combat-active .clear-selection{padding:5px 8px;font-size:10px}
+.combat-active .command-dock{grid-template-columns:minmax(0,1fr) 160px;min-height:96px}
+.combat-active .preview-copy{padding:9px 14px}
+.combat-active .card.selected-discard{background:#242a34;border-color:#c9ad78;border-style:dashed;box-shadow:0 0 0 1px #b49b6e;color:#eee4c9;transform:none}
+.discard-face{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;flex:1;width:100%;text-align:center;padding:10px 5px;border:1px solid #696b73;border-radius:4px;background:repeating-linear-gradient(45deg,#ffffff03 0 3px,transparent 3px 10px),#242a34}
+.discard-face>span{font-size:10px;line-height:1.4;color:#c3c5cd}.discard-face>strong{font-size:15px;color:#f0e1bd}.discard-symbol{font-size:44px;color:#bca77b;line-height:1.1}.discard-face>b{font-size:13px;letter-spacing:1px;color:#e9d19e}.discard-face>small{font-size:9px;color:#aeb7c5}
+.combat-active .discard-slot{border:1px dashed #a68e62;color:#e4cfa1}.combat-active .discard-slot.filled{background:#35323b}.discard-caption{font-size:9px;color:#bfc4d1}.discard-separator{margin:0 4px;color:#7788a3}
+.combat-active .response-line .detail-link{margin-left:8px}
+@media(max-width:760px){.combat-active .turn-controls{gap:7px}.turn-help{order:4;flex-basis:100%}.clear-selection{margin-left:auto}.combat-active .command-dock{grid-template-columns:minmax(0,1fr) 117px;max-height:42dvh;overflow:auto}.combat-active .preview-copy{padding:7px}.turn-steps span{font-size:9px;padding:5px}.combat-active .battle-shell{position:relative}}
+
+/* Slow, readable playback and a separate deck-to-hand draw sequence. */
+.combat-active.playing-back .hands .card:disabled{opacity:1;cursor:default}
+.combat-active .deckcount{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.draw-pile{display:inline-flex;gap:3px;align-items:center;border:1px solid #6b7e9b;background:#1b2d49;border-radius:3px;padding:3px 5px;color:#d7e2f1;box-shadow:2px 2px 0 #0c1426}
+.combat-active .empty-card-slot{background:#0c1729;border:1px dashed #536888;box-shadow:none;align-items:center;justify-content:center;gap:12px;color:#92a7c6;text-align:center}
+.empty-card-slot>span{font-size:32px}.empty-card-slot>strong{font-size:9px;letter-spacing:.05em}.empty-card-slot>small{font-size:9px;line-height:1.5}
+.combat-active .hands .card.newly-drawn{border-color:#98d4c6;box-shadow:0 0 0 2px #72bfae,0 5px 0 #395d59,0 8px 9px #0007}
+.new-card-badge{position:absolute;right:5px;top:-9px;z-index:5;padding:3px 7px;border-radius:3px;background:#a6e2d2;color:#102b2a;border:1px solid #264e49;font-size:9px;letter-spacing:.08em;box-shadow:0 2px 3px #0005}
+.card-leaving{pointer-events:none;animation:spend-card .7s ease-in both!important}
+.draw-arriving{animation:draw-arrival .4s ease-out both}
+.card-flight{position:fixed;z-index:2500;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#e3d9b3;background:repeating-linear-gradient(45deg,#ffffff05 0 4px,transparent 4px 9px),#193454;border:3px double #d8c994;border-radius:7px;box-shadow:0 8px 20px #0008;animation:deck-to-hand .65s cubic-bezier(.2,.7,.25,1) both}
+.card-flight>span{font-size:11px}.card-flight>b{font-size:44px}.card-flight>strong{font-size:10px;letter-spacing:.1em}
+.combat-active .enemy-acting .enemy-figure{filter:drop-shadow(0 0 9px #e793a4)}
+.combat-active .enemy-acting .enemy-ability{border-color:#ffd1c4;color:#fff0dd;background:#763c4d;box-shadow:0 0 0 2px #ffb6a930;opacity:1}
+.combat-active .enemy-acting .enemy-title{color:#ffc7b8}
+.combat-active .enemy-acting .enemy-ability:before{content:'▶';color:#ffe9bf}
+.playback-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.playback-heading strong{font-size:12px;color:#ffe1ad}
+.combat-active .skip-animation{font-size:10px;padding:5px 8px;white-space:nowrap;background:#213758;border-color:#7790af}
+.playback-detail{font-size:11px;line-height:1.5;margin:5px 0;color:#d6e2f0}
+.phase-progress{height:3px;overflow:hidden;background:#34405b;margin-top:8px}.phase-progress i{display:block;height:100%;width:100%;background:#eda98f;transform-origin:left;animation:phase-progress linear both}
+.playback-timing{font-size:8px;color:#b7c5da;display:block;margin-top:4px}
+.playing-back .hit-number{animation-duration:1.6s}.damage-burst.party-heal{--hit-color:#a6e2b9;--hit-second:#e4ffe2}.damage-burst.party-block{--hit-color:#b9d8ff;--hit-second:#e6f1ff}
+@keyframes spend-card{0%{transform:translateY(0);opacity:1}100%{transform:translateY(40px) scale(.92);opacity:0}}
+@keyframes deck-to-hand{0%{transform:translate(var(--draw-x),var(--draw-y)) scale(.18);opacity:.5}25%{opacity:1}100%{transform:translate(0,0) scale(1);opacity:1}}
+@keyframes draw-arrival{0%{filter:brightness(1.25);transform:translateY(-5px)}100%{filter:brightness(1);transform:translateY(0)}}
+@keyframes phase-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(max-width:1000px){.combat-active .hand-head{flex-wrap:wrap;row-gap:5px}.combat-active .deckcount{font-size:8px;gap:5px}}
+@media(max-width:760px){.playback-heading{align-items:flex-start;gap:7px}.playback-heading strong{font-size:11px}.playback-detail{font-size:10px}.combat-active .skip-animation{padding:5px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){.card-leaving{animation:none!important;opacity:.35!important}.draw-arriving{animation:none}.card-flight{display:none}.phase-progress i{animation:none;transform:none;opacity:.6}}
+
+/* Commit on the discard card; the dock is now only the action preview. */
+.combat-active .command-dock{grid-template-columns:minmax(0,1fr);min-height:76px}
+.combat-active .hands .card.selected-discard:hover{transform:none}
+.combat-active .selected-discard .discard-face{gap:7px;padding:7px 5px}
+.discard-selection{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;flex:1;width:100%;min-width:0;padding:3px;border:0;border-radius:3px;background:transparent;color:#eee4c9;text-align:center;font:inherit;cursor:pointer}
+.discard-selection>span{font-size:10px;line-height:1.4;color:#c3c5cd}.discard-selection>strong{font-size:15px;color:#f0e1bd}.discard-selection>.discard-symbol{font-size:30px;line-height:1;color:#bca77b}.discard-selection>b{font-size:12px;letter-spacing:1px;color:#e9d19e}.discard-selection>small{font-size:9px;color:#aeb7c5}
+.discard-selection:hover:not(:disabled){background:#ffffff08}.discard-selection:focus-visible{outline:2px solid #e7d09d;outline-offset:2px}.discard-selection:disabled{cursor:default}
+.combat-active .discard-play{width:100%;min-height:42px;padding:10px 5px;font-size:12px;line-height:1.25;flex-shrink:0;border-color:#e6cb83;background:#e6cb83;color:#16213a;box-shadow:0 3px 0 #826c3b}
+.combat-active .discard-play:hover:not(:disabled){background:#f7dda1;border-color:#f7dda1}.combat-active .discard-play:focus-visible{outline:2px solid #fff0be;outline-offset:3px}
+
+/* Action information stays inside the battlefield, below the sprites and HUD. */
+.combat-active .battle-action-preview{grid-column:1/-1;grid-row:4;min-width:0;border-top:1px solid #52618a;background:#142446}
+.combat-active .battle-action-preview .preview-copy{min-height:74px;max-height:none;padding:8px 12px;overflow:visible}
+.combat-active .battle-action-preview .preview-empty{margin:0;font-size:12px;line-height:1.5}
+.combat-active .battle-action-preview .preview-instruction{margin:4px 0 0}
+.combat-active .battle-action-preview .action-slots{margin:0 0 5px}
+.combat-active .battle-action-preview .detail-link{border:0;background:transparent;color:#d1e1b8;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:2px 4px}
+.combat-active .battle-action-preview .playback-detail{margin-bottom:0}
+@media(max-width:760px){.combat-active .battle-action-preview .preview-copy{padding:8px;min-height:70px}.combat-active .battle-action-preview .action-slots{row-gap:5px}.combat-active .battle-action-preview .playback-heading{flex-wrap:wrap}}
+
+/* Stable combat layout: selection changes content and outlines, never geometry. */
+.combat-active{--combat-preview-height:112px;--combat-card-height:280px;--combat-hand-head-height:28px}
+.combat-active .battle-action-preview{height:var(--combat-preview-height);min-height:var(--combat-preview-height);max-height:var(--combat-preview-height);box-sizing:border-box;overflow:hidden;contain:size layout}
+.combat-active .battle-action-preview .preview-copy{height:100%;min-height:0;max-height:100%;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-wrap:anywhere}
+.combat-active .battle-action-preview .refill-choice{min-height:24px}
+.combat-active .battle-action-preview .playback-heading{min-height:28px}
+.combat-active .battle-action-preview .playback-heading>strong{min-width:0}
+.combat-active .battle-action-preview .skip-animation{flex-shrink:0}
+.combat-active .hand-area,.combat-active .battle-shell{overflow-anchor:none}
+
+.combat-active .turn-controls{display:grid;grid-template-columns:auto 100px minmax(0,1fr) auto;grid-template-areas:'steps count help clear';align-items:center;gap:12px;height:42px;min-height:42px;max-height:42px;box-sizing:border-box}
+.combat-active .turn-steps{grid-area:steps;height:28px;align-items:stretch;flex-wrap:nowrap}
+.combat-active .turn-steps span{display:flex;align-items:center;white-space:nowrap}
+.combat-active #cardBudget{grid-area:count;font-variant-numeric:tabular-nums;white-space:nowrap}
+.combat-active .turn-help{grid-area:help;order:initial;min-width:0;height:28px;min-height:28px;max-height:28px;line-height:14px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-wrap:anywhere}
+.combat-active .clear-selection{grid-area:clear;margin:0;height:28px;min-height:28px;white-space:nowrap}
+
+.combat-active .hand-panel{grid-template-rows:var(--combat-hand-head-height) var(--combat-card-height);align-content:start}
+.combat-active .hand-head{display:grid;grid-template-columns:minmax(0,1fr) auto;height:var(--combat-hand-head-height);min-height:var(--combat-hand-head-height);max-height:var(--combat-hand-head-height);box-sizing:border-box;align-items:center;gap:5px;padding:0 2px}
+.combat-active .hand-head .owner{min-width:0;white-space:nowrap}.combat-active .hand-head .owner .item-art{flex-shrink:0}
+.combat-active .deckcount{font-variant-numeric:tabular-nums}
+.combat-active .cards{height:var(--combat-card-height);min-height:var(--combat-card-height);max-height:var(--combat-card-height);grid-template-rows:minmax(0,1fr);align-items:stretch}
+.combat-active .hands .card{height:var(--combat-card-height);min-height:var(--combat-card-height);max-height:var(--combat-card-height);box-sizing:border-box;min-width:0;font-family:inherit;line-height:1.3;transition:border-color .14s,box-shadow .14s;transform:none}
+.combat-active .hands .card:hover,.combat-active .hands .card.selected-lead,.combat-active .hands .card.selected-partner,.combat-active .hands .card.selected-discard{transform:none}
+.combat-active .hands .card-top{height:30px;min-height:30px;max-height:30px;flex:0 0 30px;box-sizing:border-box;overflow:hidden}
+.combat-active .hands .card-name{font-size:11px;line-height:1.15;overflow-wrap:anywhere}
+.combat-active .hands .card-type{height:23px;min-height:23px;max-height:23px;flex:0 0 23px;box-sizing:border-box;display:flex;align-items:center;font-size:8px;line-height:1.15;overflow:hidden}
+.combat-active .hands .card-art{flex-shrink:0}
+.combat-active .hands .card-rules{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.combat-active .hands .card-lead,.combat-active .hands .support{flex-shrink:0}
+.combat-active .selected-discard .discard-face{height:100%;min-height:0;box-sizing:border-box;overflow:hidden}
+.combat-active .discard-selection{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;flex:1 1 0}
+.combat-active .discard-play,.combat-active .discard-face>small{flex-shrink:0}
+
+@media(min-width:1100px) and (min-height:850px){.combat-active{--combat-card-height:300px}}
+@media(max-width:1000px){.combat-active .hand-head .owner{font-size:10px}.combat-active .hand-head .owner .item-art{width:17px;height:17px}.combat-active .deckcount{gap:4px;font-size:8px}}
+@media(max-width:900px){
+ .combat-active .turn-controls{grid-template-columns:100px minmax(0,1fr) auto;grid-template-areas:'steps steps clear' 'count help help';grid-template-rows:28px 28px;height:76px;min-height:76px;max-height:76px;gap:6px 8px}
+ .combat-active .turn-steps{justify-self:start}.combat-active .turn-help{width:100%}
+}
+@media(max-width:760px){.combat-active{--combat-preview-height:128px;--combat-card-height:280px}.combat-active .battle-action-preview .preview-copy{min-height:0}.combat-active .hands{align-items:start}}
+
+/* Fit combat to the window. These sizes depend on the viewport, never selection. */
+.combat-active{
+ --combat-scene-height:clamp(190px,26dvh,224px);
+ --combat-scout-size:clamp(36px,5.6dvh,48px);
+ --combat-preview-height:88px;
+ --combat-hand-head-height:22px;
+ --combat-toolbar-space:36px;
+ --combat-layout-space:230px;
+ --combat-card-height:clamp(224px,calc(100dvh - var(--combat-scene-height) - var(--combat-preview-height) - var(--combat-layout-space) - var(--combat-toolbar-space)),300px);
+ padding:6px 12px 10px;
+}
+.combat-active.run-active{--combat-toolbar-space:0px}
+
+/* One header line; battle number and equipment already appear in the battlefield. */
+.combat-active .top{height:30px;min-height:30px;max-height:30px;display:flex;align-items:center;flex-wrap:nowrap;gap:10px;margin:0 0 5px}
+.combat-active .brand{gap:6px;min-width:0;flex-shrink:1}
+.combat-active .brand .eyebrow{display:none}
+.combat-active .brand h1{font-size:13px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.combat-active .sigil{font-size:18px;line-height:1}
+.combat-active .head-actions{width:auto;display:flex;align-items:center;flex-wrap:nowrap;gap:9px;margin:0;flex-shrink:0}
+.combat-active .head-actions .btn{font-size:10px;line-height:1.2;padding:5px 3px;white-space:nowrap}
+.combat-active .head-actions #routeBtn{color:#ecd39b}
+.combat-active .run-battle-bar{display:none}
+.combat-active .board{gap:6px}
+.combat-active .setup-toolbar{margin:0 0 5px;min-height:30px}
+.combat-active .setup-toolbar select{padding:4px 22px 4px 6px}
+.combat-active .setup-actions .btn{padding:4px 7px}
+
+/* Keep the arena roomy enough for three scouts; trim unused air around it. */
+.combat-active .battle-shell{position:relative;top:auto;gap:3px}
+.combat-active .field-head{height:30px;min-height:30px;padding:4px 8px;align-items:center;overflow:hidden}
+.combat-active .encounter-heading{min-width:0;gap:8px;flex-wrap:nowrap}
+.combat-active .encounter-name{font-size:12px;white-space:nowrap}
+.combat-active .encounter-heading .eyebrow{font-size:8px;white-space:nowrap}
+.combat-active .turn-label{font-size:10px;flex-shrink:0;padding:0}
+.combat-active .battle-body{grid-row:2;height:var(--combat-scene-height);min-height:0;grid-template-rows:minmax(0,1fr)}
+.combat-active .field,.combat-active .field.has-scouts{height:var(--combat-scene-height);min-height:var(--combat-scene-height);max-height:var(--combat-scene-height)}
+.combat-active .field{background:#35583f}
+.combat-active .field:after{display:none}
+.arena-backdrop{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.combat-active .field-caption{color:#e0e9ce;text-shadow:1px 1px #182b20}
+.combat-active .enemy-title,.combat-active .enemy-stats,.combat-active .hero-caption{text-shadow:1px 1px #182b20,-1px -1px #182b20,1px -1px #182b20,-1px 1px #182b20}
+.combat-active .enemy-stats,.combat-active .hero-caption{color:#e2e8db}
+.combat-active .enemy-hp{background:#203327;box-shadow:0 0 0 1px #1b3025}
+.combat-active .enemies{top:20px;bottom:24px}
+.combat-active .player-formation{top:24px;bottom:18px;gap:6px}
+.combat-active .player-formation .hero-sprite{flex-shrink:0}
+.combat-active .player-formation .hero-caption,.combat-active .player-formation .hero-items{display:none}
+/* Only colored numbers above each head; forecasts never change sprite geometry. */
+.combat-active .incoming-preview{order:-1;height:22px;min-height:22px;flex:none;text-align:center;pointer-events:none}
+.combat-active .overhead-numbers{display:flex;align-items:center;justify-content:center;gap:12px;height:22px;white-space:nowrap;pointer-events:none}
+.combat-active .damage-number{display:inline-block;font:700 18px/22px var(--mono);font-variant-numeric:tabular-nums;text-shadow:1px 1px #17251e,-1px -1px #17251e,1px -1px #17251e,-1px 1px #17251e,0 2px #17251e}
+.combat-active .damage-number.physical{color:#ffc187}
+.combat-active .damage-number.magic{color:#b9d3ff}
+.combat-active .enemy-damage-preview{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);z-index:3}
+.combat-active .scout-column .enemy-damage-preview{bottom:calc(100% - 2px);height:14px;gap:6px}
+.combat-active .scout-column .damage-number{font-size:14px;line-height:14px}
+.combat-active .scout-column .enemy-unit{height:calc(var(--combat-scout-size) + 4px);min-height:calc(var(--combat-scout-size) + 4px)}
+.combat-active .scout-column .enemy{min-height:var(--combat-scout-size);grid-template-columns:var(--combat-scout-size) minmax(0,1fr)}
+.combat-active .scout-column .enemy-figure,.combat-active .scout-column .enemy.enemy-scout .pixel-sprite{width:var(--combat-scout-size);height:var(--combat-scout-size)}
+.combat-active .party-status{min-height:0;overflow:auto;padding:7px;gap:4px}
+.combat-active .equipped-list{gap:3px}
+.combat-active .battle-action-preview{grid-row:3}
+.combat-active .battle-action-preview .preview-copy{padding:6px 10px}
+.combat-active .battle-action-preview .action-slots{margin-bottom:3px}
+.combat-active .preview-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.combat-active .preview-bottom .response-line{min-width:0}
+.combat-active .preview-bottom .refill-choice{flex-shrink:0;margin:0;min-height:22px}
+.combat-active .preview-bottom .refill-choice select{max-width:150px}
+.combat-active .battle-action-preview .playback-heading{min-height:24px}
+.combat-active .battle-action-preview .skip-animation{padding:3px 6px}
+.combat-active .battle-action-preview .playback-detail{font-size:10px;line-height:14px;margin-top:3px}
+.combat-active .battle-action-preview .phase-progress{margin-top:4px}
+.combat-active .battle-action-preview .playback-timing{line-height:10px;margin-top:3px}
+
+/* Put the hand heading and all three selection steps on the same line. */
+.combat-active .hand-area{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:'title controls' 'hands hands';column-gap:12px;row-gap:6px;padding-bottom:0}
+.combat-active .hand-title{grid-area:title;margin:0;align-self:center}
+.combat-active .hand-title h2{font-size:11px;white-space:nowrap}
+.combat-active .hand-title p{display:none}
+.combat-active .turn-controls{grid-area:controls;display:flex;flex-wrap:nowrap;gap:8px;height:32px;min-height:32px;max-height:32px;margin:0;padding:3px 6px}
+.combat-active .turn-steps{height:24px;gap:4px;flex:none}
+.combat-active .turn-steps span{font-size:9px;padding:3px 6px}
+.combat-active #cardBudget{width:92px;flex:none;font-size:9px}
+.combat-active .turn-help{display:none}
+.combat-active .clear-selection{height:24px;min-height:24px;padding:3px 7px;margin-left:auto;flex:none;font-size:9px}
+.combat-active .hands{grid-area:hands}
+.combat-active .hand-panel{gap:4px}
+.combat-active .hand-head{position:relative;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:0;padding:0 2px;height:var(--combat-hand-head-height);min-height:var(--combat-hand-head-height);max-height:var(--combat-hand-head-height)}
+.combat-active .deck-meter{display:inline-flex;align-items:center;gap:6px;height:20px;color:#e3e9df;font-size:11px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.combat-active .deck-meter-icon{display:flex;align-items:center}
+.combat-active .deck-meter-icon .item-art{display:block;width:18px;height:20px}
+.combat-active .deck-meter-total{color:#97a6bf}
+.combat-active .discard-draw-anchor{position:absolute;left:24px;top:50%;width:1px;height:1px;pointer-events:none}
+.combat-active .hands .card-art{height:clamp(32px,5dvh,46px)}
+/* Equal effect areas keep every Partner label on one shared baseline. */
+.card .card-rules,.combat-active .hands .card-rules{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));padding:0;overflow:hidden}
+.card .card-rules>.card-lead,.card .card-rules>.support,.combat-active .hands .card-rules>.card-lead,.combat-active .hands .card-rules>.support{min-height:0;margin:0;padding:6px 7px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin}
+.card .card-rules>.card-lead{border-top:1px solid transparent}
+.card .card-rules>.support{background:#edf0e2}
+.combat-active .hands .selected-lead .card-lead{background:#f6e9c6}
+.combat-active .hands .selected-partner .support{background:#deedda}
+.combat-active .preview-instruction b{color:#e6dfc4;font-weight:700}
+.combat-active .discard-selection{gap:5px}
+.combat-active .discard-selection>.discard-symbol{font-size:24px}
+.combat-active .selected-discard .discard-face{padding:6px 5px;gap:6px}
+.combat-active .discard-play{min-height:38px;padding:8px 5px}
+.combat-active .battle-notes{margin-top:6px;gap:10px}
+.combat-active .notes-panel{padding-top:3px}
+.combat-active .notes-panel>summary{height:23px;padding:4px 8px;font-size:9px}
+
+@media(min-width:761px) and (max-height:720px){
+ .combat-active{--combat-scene-height:164px;--combat-scout-size:34px}
+ .combat-active .enemies{top:18px;bottom:20px}
+ .combat-active .enemy-figure{height:58px}.combat-active .enemy .pixel-sprite{height:58px;width:68px}
+ .combat-active .hero-sprite{height:64px;width:51px}
+ .combat-active .player-formation{top:18px;bottom:12px}
+ .combat-active .hero-caption{margin-bottom:3px}
+ .combat-active .party-status{padding:5px;gap:3px}
+ .combat-active .equipped-row .item-art{height:16px;width:16px}
+}
+@media(max-width:760px){
+ .combat-active{--combat-scene-height:clamp(168px,23dvh,204px);--combat-scout-size:clamp(32px,5dvh,40px);--combat-preview-height:92px;--combat-layout-space:290px;padding:5px 8px 8px}
+ .combat-active .top{height:28px;min-height:28px;max-height:28px}
+ .combat-active .top .brand{display:none}
+ .combat-active .head-actions{width:100%;justify-content:space-between;gap:5px}
+ .combat-active .head-actions .btn{font-size:9px;padding:5px 2px}
+ .combat-active .battle-body{height:calc(var(--combat-scene-height) + 47px);grid-template-rows:var(--combat-scene-height) 44px}
+ .combat-active .enemies{top:18px;bottom:18px}
+ .combat-active .party-status{padding:4px 7px;overflow:auto;align-items:center}
+ .combat-active .preview-bottom .refill-choice select{max-width:115px}
+ .combat-active .hand-area{column-gap:8px}
+ .combat-active .hands{padding-top:3px;padding-bottom:8px}
+ .combat-active .battle-action-preview .playback-heading{flex-wrap:nowrap}
+}
+@media(max-width:500px){
+ .combat-active .hand-area{grid-template-columns:minmax(0,1fr);grid-template-areas:'controls' 'hands'}
+ .combat-active .hand-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .combat-active .turn-controls{gap:6px}
+ .combat-active #cardBudget{width:80px;font-size:8px}
+ .combat-active .preview-bottom{display:block}
+}
+@media(max-width:380px){.combat-active #cardBudget{display:none}}
+
+/* Five cards form one deck deck. Keep the row intact on narrow windows. */
+#cardBook{padding:16px}
+#cardBook .card-book{max-width:1400px;padding:16px}
+#cardBook .book-head{margin-bottom:20px;padding-bottom:12px}
+#cardBook .book-head h2{font-size:18px}
+#cardBook .book-subtitle{font-size:10px}
+#cardBook .book-sections{gap:24px}
+#cardBook .book-cards{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:10px;align-items:start;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:5px 2px 12px}
+#cardBook .book-card{min-width:0;scroll-snap-align:start}
+#cardBook .book-card .card{height:360px;min-height:360px;max-height:360px;padding:5px}
+#cardBook .card-top{height:32px;min-height:32px;flex:0 0 32px;padding:4px 3px}
+#cardBook .card-name{font-size:11px;line-height:1.15;overflow-wrap:anywhere}
+#cardBook .card-art{height:64px;flex:0 0 64px;border-width:2px}
+#cardBook .card-type{height:28px;min-height:28px;flex:0 0 28px;font-size:8px;line-height:1.2;display:flex;align-items:center;padding:3px 4px}
+#cardBook .card-rules{flex:1 1 0;min-height:0}
+#cardBook .card-lead,#cardBook .support{font-size:10px;line-height:1.35}
+#cardBook .card-footer{height:20px;min-height:20px;flex:0 0 20px;font-size:7px;padding-top:5px}
+#cardBook .card-full-rules{font-size:9px;margin-top:8px}
+@media(max-width:760px){#cardBook{padding:8px}#cardBook .card-book{padding:10px}}
+</style>
+<link rel="icon" type="image/webp" href="/images/illustrations/faraway-robot.webp">
+</head>
+<body><div class="app" id="gameApp">
+<header class="top"><div class="brand"><div class="sigil" aria-hidden="true">✦</div><div><h1>Card Combat Playtest</h1><div class="eyebrow">Playtest v0.3.4</div></div></div><nav class="head-actions" aria-label="Game reference"><button class="btn menu-home" onclick="home()">Menu</button><button class="btn hidden" id="routeBtn" onclick="viewRoute()">Route</button><button class="btn" id="cardBookBtn" aria-haspopup="dialog" aria-controls="cardBook">Card Book</button></nav></header>
+<main id="runScreen"></main><input type="file" id="importRun" accept="application/json,.json" class="hidden"><div id="battleView" class="hidden"><div class="run-battle-bar hidden" id="runBattleBar"></div><div class="setup-toolbar"><div class="encounters" id="encounters"></div><div class="setup-actions"><span class="kit-summary" id="kitSummary"></span><button class="btn" id="kitBtn" onclick="toggleKit()" aria-controls="kitPanel" aria-expanded="false">Change kit</button><button class="btn" id="resetBtn">Restart</button></div></div>
+<section class="panel loadout-panel hidden" id="kitPanel" aria-labelledby="loadoutTitle"><div class="loadout-head"><div><h2 id="loadoutTitle">Choose three decks</h2><p>Choose three decks. Five cards in each deck.</p></div><div class="loadout-count" id="loadoutCount" aria-live="polite"></div></div><div class="loadout-options" id="loadoutOptions"></div><div class="loadout-footer"><span class="loadout-status" id="loadoutStatus"></span><button class="btn primary" id="applyLoadoutBtn" onclick="commitLoadout()">Equip &amp; restart</button></div></section>
+<main class="board">
+<section class="panel battle-shell" aria-label="Battlefield"><div class="field-head"><div class="encounter-heading"><h2 class="encounter-name" id="encounterName"></h2><div class="eyebrow" id="encounterDifficulty"></div></div><div class="turn-label" id="turnLabel" aria-live="polite"></div></div><div class="battle-body"><div class="field"><svg class="arena-backdrop" viewBox="0 0 720 192" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="arena-grass" width="112" height="52" patternUnits="userSpaceOnUse">
+      <path fill="#52754d" d="M12 15h3v3h3v-6h2v9h-8zm66 25h2v-5h2v8h-7v-3z"/>
+      <path fill="#284b36" d="M43 36h12v2H43zm47-26h9v2h-9zM6 48h7v2H6z"/>
+      <path fill="#668257" d="M47 10h3v2h-3zm57 38h3v2h-3z" opacity=".55"/>
+    </pattern>
+  </defs>
+  <path fill="#35583f" d="M0 0h720v192H0z"/>
+  <path fill="#3b6045" d="M0 70h110v-5h98v8h110v-6h134v8h114v-8h154v125H0z"/>
+  <path fill="#416549" opacity=".65" d="M0 124h64v-6h104v7h130v-6h104v5h104v-6h134v8h80v66H0z"/>
+  <path fill="#1e382d" d="M0 0h720v18h-28v8h-63v-6h-55v9h-68v-7h-76v7h-58v-9h-70v5h-65v-7h-73v9H95v-7H38v6H0z"/>
+  <path fill="#294b35" d="M0 15h21V9h48v7h25v-5h42v9h25v-9h52v6h23v-7h43v11h37v-9h45v5h19V8h46v9h36v-5h37v10h37v-9h44v5h31V9h47v10h40v-6h37v8h34V11h40v20H0z"/>
+  <path fill="#3e6341" d="M0 24h40v-5h32v8h30v-6h40v6h38v-8h27v7h47v-5h30v7h42v-6h43v7h30v-7h39v5h42v-7h30v8h39v-4h38v6h41v-7h34v5h42v-6h31v7h38v-5h35v10H0z"/>
+  <path fill="#4d7048" d="M0 32h79v2h45v-2h85v3h92v-2h57v2h81v-2h89v3h91v-3h101v4H0z"/>
+  <path fill="url(#arena-grass)" opacity=".8" d="M0 36h720v156H0z"/>
+  <g fill="#74905c" opacity=".7">
+    <path d="M30 83h3v6h3v-10h3v13H27v-4h3zm169 72h3v-7h3v11h-10v-4zM459 98h3v-7h3v11h-11v-5h3v1zM653 152h3v-7h3v11h-9v-4z"/>
+  </g>
+  <g fill="#bfba7b" opacity=".7">
+    <path d="M103 119h3v3h-3zm343 36h3v3h-3zm227-100h3v3h-3z"/>
+  </g>
+  <path fill="#2d5038" d="M0 184h38v-3h22v5h69v-4h25v3h88v-4h36v5h65v-4h25v4h95v-3h30v3h79v-5h29v4h63v-3h29v4h27v6H0z"/>
+</svg><div class="battle-effects" id="battleEffects" aria-hidden="true"></div><div class="field-caption">ARENA</div><div class="enemies" id="enemies"></div><div class="player-formation"><svg class="hero-sprite" viewBox="0 0 24 30" role="img" aria-label="Your player token"><path fill="#102638" d="M4 6h16v21H4z"/><path fill="#81c9df" d="M3 4h18v21H3z"/><path fill="#315d79" d="M6 7h12v15H6z"/><path fill="#e6f3f1" d="M10 9h4v4h-4zM8 15h8v4H8z"/><path fill="#b1dfe7" d="M2 26h20v3H2z"/></svg><div class="incoming-preview" id="incomingPreview" role="status" aria-live="polite" aria-atomic="true"></div><div class="hero-caption">YOU</div><div class="hero-items" id="heroItems"></div></div></div><aside class="party-status" aria-label="Party status"><div class="party-identity"><h3 class="party-name">The player</h3><p class="party-subtitle">THREE DECKS · SHARED HP</p></div><div class="party-health"><div class="hp-line"><span>HP</span><span class="hp-text" id="hpText"></span></div><div class="hp-track"><div class="hp-fill" id="hpFill"></div></div></div><div class="defense-group"><div class="defense-stats"><div class="block-chip" id="blockText"></div><div class="block-chip ward" id="wardText"></div></div><div class="fire-chip" id="fireShieldText" style="display:none"></div></div><div class="equipped-list" id="equippedList"></div><div class="timeline" id="timeline"></div></aside></div><section class="battle-action-preview" aria-label="Action preview and turn playback"><div class="preview-copy" id="preview" aria-live="polite"></div></section></section>
+<section class="hand-area" aria-labelledby="handTitle"><div class="hand-title"><h2 id="handTitle">Your cards</h2><p>2 PAIRS + 2 DISCARDS / TURN</p></div><div class="turn-controls"><div class="turn-steps" aria-label="Choose three cards"><span id="leadStep">1 · Lead</span><span id="partnerStep">2 · Partner</span><span id="discardStep">3 · Discard</span></div><span id="cardBudget">0 / 3 selected</span><span class="turn-help" id="turnHelp"></span><button class="btn clear-selection" id="clearSelectionBtn" onclick="clearSelection()">Clear</button></div><p class="status-message" id="statusMessage" aria-live="polite"></p><div class="hands" id="hands"></div></section>
+</main><div class="battle-notes"><details class="notes-panel"><summary>Battle log</summary><div class="log" id="log"></div></details><details class="notes-panel"><summary>Decks &amp; discards</summary><div id="deckTracker"></div></details></div><p class="footer-note">READ THE INTENT. CHOOSE YOUR PAIR.</p></div></div>
+<div class="book-backdrop hidden" id="cardBook" role="dialog" aria-modal="true" aria-labelledby="cardBookTitle"><div class="card-book"><div class="book-head"><div><h2 id="cardBookTitle">Card Book</h2><div class="book-subtitle" id="cardBookCount">All cards in the current decks</div></div><button class="btn primary" id="closeCardBookBtn">Close Card Book</button></div><div class="book-sections" id="cardBookContent"></div></div></div><div class="modal-backdrop hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><h2 id="modalTitle"></h2><div id="modalBody"></div><div class="modal-actions" id="modalActions"></div></div></div><div class="toast hidden" id="toast"></div><div class="ability-tooltip hidden" id="intentTooltip" role="tooltip" onmouseenter="holdIntentTooltip()" onmouseleave="deferHideIntentTooltip()"></div>
+<script>
+/* Shared v0.3.4 pair-and-discard resolver. Generated by build-core.py. */
+(function(root){
+// Lead rules are generated from structured actions; descriptions never drive combat.
+function leadText(a){
+ const t=[];
+ if(a.damage)t.push(`Deal ${a.damage} ${a.element||'physical'} damage to ${a.all?'every enemy':'one enemy'}${a.pierce===99?', ignoring armor':a.pierce?`, ignoring ${a.pierce} armor`:''}.`);
+ if(a.block)t.push(`Gain ${a.block} Block.`);
+ if(a.ward)t.push(`Gain ${a.ward} Ward.`);
+ if(a.heal)t.push(`Restore ${a.heal} HP.`);
+ if(a.weaken)t.push(`Apply Weaken ${a.weaken} to the chosen enemy.`);
+ if(a.mark)t.push(`Mark the chosen enemy: +${a.mark} damage on the next party attack against it.`);
+ if(a.counter)t.push(`Counter the first attacker for ${a.counter} damage, ignoring armor.`);
+ if(a.prepare)t.push(`Prepare this deck: +${a.prepare} to its next ${a.prepareKind==='either'?'healing or damaging':'damaging'} lead, on one target.`);
+ if(a.retrieve)t.push('Choose a previously discarded card from this deck to replace its normal refill. If none is available, prepare its next damaging lead for +1.');
+ if(a.scry)t.push('Inspect this deck’s next draw; keep it or move it to the bottom before refilling.');
+ return t.join(' ');
+}
+function card(name,type,action,kind,value,support){if(['ward','block','heal','weaken'].includes(kind))support=kind==='weaken'?`Apply Weaken ${value} to the chosen enemy, up to 6 combined with the lead.`:kind==='heal'?`Restore ${value} HP.`:`Gain ${value} ${kind==='ward'?'Ward':'Block'}.`;return {name,type,action,desc:leadText(action),kind,value,support,req:'any'}}
+const spreadText='Spread a single-target damaging lead to all enemies at 65% base damage, rounded down. An area lead gains +2 damage on the chosen enemy. With a nonattack, deal 3 damage to all. Only damage spreads.';
+const forceText='Add 2 damage to the chosen enemy if the lead attacks; otherwise deal a separate 2 physical damage to that enemy.';
+const pierceText='The lead ignores 2 armor on the chosen enemy; if it already ignores all armor, add 1 damage there. With a nonattack, Mark that enemy for +3 on the next party attack.';
+const cardData={
+ Control:[
+  card('Blast','Fire magic',{damage:9,element:'fire'},'ember',2,'If the lead grants Block or Ward, add 2 to its larger defense (Block on ties) and gain Fire Shield: 2 damage to each attacker this enemy phase, ignoring armor. Otherwise add 2 fire damage on the chosen enemy, or deal 3 fire damage there with a nonattack.'),
+  card('Slow','Ice magic · Weaken',{damage:5,element:'ice',weaken:1,pierce:99},'weaken',2,'Apply Weaken 2 to the chosen enemy. It combines with lead Weaken, up to 6 total.'),
+  card('Wave','Wind magic · Area',{damage:4,element:'wind',all:true},'spread',0,spreadText+' This card’s fallback damage is wind magic.'),
+  card('Ward','Magic defense',{ward:5},'ward',2,'Gain 2 Ward.'),
+  card('Charge Up','Preparation',{ward:3,prepare:3},'prepareLead',3,'After this action, prepare the leading deck: +3 damage to one target on its next damaging lead. Replaces its previous preparation.')
+ ],
+ Assault:[
+  card('Strike','Physical',{damage:10},'force',2,forceText),
+  card('Sweep','Physical · Area',{damage:4,all:true},'spread',0,spreadText+' This card’s fallback damage is physical.'),
+  card('Pierce','Physical · Pierce',{damage:6,pierce:99},'pierce',2,pierceText),
+  card('Impact','Physical · Weaken',{damage:6,weaken:2},'weaken',1,'Apply Weaken 2 to the chosen enemy, up to 6 combined with the lead.'),
+  card('Brace','Block · Preparation',{block:5,prepare:3},'defense',2,'Add 2 to the lead’s larger Block or Ward grant (Block on ties). If neither is granted, gain 2 Block.')
+ ],
+ Defense:[
+  card('Defend','Physical defense',{block:7},'block',3,'Gain 3 Block.'),
+  card('Suppress','Physical · Weaken',{damage:7,weaken:3},'weaken',2,'Apply Weaken 3 to the chosen enemy, up to 6 combined with the lead.'),
+  card('Barrier','Magic defense',{ward:5},'ward',2,'Gain 2 Ward.'),
+  card('Repair','Repair · Block',{heal:3,block:3},'heal',1,'Restore 1 HP.'),
+  card('Guarded Hit','Physical · Block',{damage:7,block:2},'force',2,forceText)
+ ],
+ Recovery:[
+  card('Pulse','Light magic',{damage:8,element:'light'},'light',2,'Add 2 light damage on the chosen enemy if the lead attacks; otherwise deal 2 light damage there.'),
+  card('Recover','Healing',{heal:6},'heal',2,'Restore 2 HP.'),
+  card('Restore','Healing · Ward',{heal:3,ward:3},'ward',2,'Gain 2 Ward.'),
+  card('Disrupt','Light magic · Weaken',{damage:7,element:'light',weaken:2},'weaken',2,'Apply Weaken 2 to the chosen enemy, up to 6 combined with the lead.'),
+  card('Reserve','Preparation',{ward:3,prepare:3,prepareKind:'either'},'prepareRecovery',3,'After this action, prepare Recovery: +3 on its next healing or damaging lead, on one target. Replaces its previous preparation.')
+ ],
+ Precision:[
+  card('Accurate Hit','Physical · Precision',{damage:8,pierce:1},'force',2,forceText),
+  card('Bypass','Physical · Pierce',{damage:6,pierce:99},'pierce',2,pierceText),
+  card('Marking Hit','Physical · Mark',{damage:6,mark:3},'mark',3,'After this action, Mark the chosen enemy: +3 damage on the next party attack against it. Expires after the next party action; replaces the old Mark.'),
+  card('Disable','Physical · Weaken',{damage:6,weaken:2},'weaken',1,'Apply Weaken 2 to the chosen enemy, up to 6 combined with the lead.'),
+  card('Counter','Block · Counter',{block:5,counter:4},'counter',3,'Gain 2 Block and counter the first attacker for 3 damage, ignoring armor. Only one Counter triggers per enemy phase.')
+ ],
+ Tactics:[
+  card('Bolt','Magic',{damage:8,element:'magic'},'trick',2,'Add 2 magic damage on the chosen enemy if the lead attacks; otherwise deal 2 magic damage there.'),
+  card('Feint','Magic · Weaken',{damage:6,element:'magic',weaken:2},'weaken',1,'Apply Weaken 2 to the chosen enemy, up to 6 combined with the lead.'),
+  card('Decoy','Magic · Decoy',{damage:6,element:'magic',block:3},'decoy',2,'Gain 2 Block and 2 Ward. These defenses expire after this enemy phase.'),
+  card('Recycle','Magic · Refill',{damage:6,element:'magic',retrieve:true},'retrieve',0,'Choose a previously discarded card from the leading deck for its normal refill. If none is available, prepare its next damaging lead for +1. Neither played card can be retrieved.'),
+  card('Forecast','Block · Draw control',{block:5,scry:true},'scry',2,'Gain 2 Ward. Inspect the leading deck’s next draw; keep it or move it to the bottom before refilling.')
+ ]
+};
+const decks=['Control','Assault','Defense','Recovery','Precision','Tactics'];
+const itemIcons={Control:'◇',Assault:'↑',Defense:'▣',Recovery:'+',Precision:'⊕',Tactics:'↔'};
+const itemClass={Control:'',Assault:'assault',Defense:'defense',Recovery:'recovery',Precision:'precision',Tactics:'tactics'};
+const itemArchetypes={Control:'Magic damage · weaken · area attacks',Assault:'Physical damage · preparation',Defense:'Block · Ward · damage reduction',Recovery:'Healing · magic damage · preparation',Precision:'Armor piercing · marks · counters',Tactics:'Card retrieval · draw control · mixed defense'};
+const encounters=[
+ {
+  "name": "Two Scouts",
+  "difficulty": "Tutorial",
+  "enemies": [
+   [
+    "scout",
+    8
+   ],
+   [
+    "scout",
+    8
+   ]
+  ]
+ },
+ {
+  "name": "Heavy",
+  "difficulty": "Tutorial",
+  "enemies": [
+   [
+    "heavy",
+    26
+   ]
+  ]
+ },
+ {
+  "name": "Final Encounter",
+  "difficulty": "Boss benchmark \u00b7 +3 attack damage",
+  "enemies": [
+   [
+    "heavy",
+    30
+   ],
+   [
+    "scout",
+    9
+   ],
+   [
+    "scout",
+    9
+   ]
+  ],
+  "attackBonus": 3
+ },
+ {
+  "name": "Heavy Patrol",
+  "difficulty": "Physical trial \u00b7 +3 attack damage",
+  "enemies": [
+   [
+    "heavy",
+    18,
+    0
+   ],
+   [
+    "heavy",
+    18,
+    2
+   ]
+  ],
+  "attackBonus": 3
+ },
+ {
+  "name": "Scout Squad",
+  "difficulty": "Magic trial \u00b7 +4 attack damage",
+  "attackBonus": 4,
+  "enemies": [
+   [
+    "scout",
+    18
+   ],
+   [
+    "scout",
+    18
+   ],
+   [
+    "scout",
+    18
+   ]
+  ]
+ },
+ {
+  "name": "Armored Heavy",
+  "difficulty": "Armor trial \u00b7 +3 attack damage",
+  "enemies": [
+   [
+    "heavy",
+    48,
+    0,
+    6
+   ]
+  ],
+  "attackBonus": 3
+ },
+ {
+  "name": "Mixed Encounter",
+  "difficulty": "Mixed patrol \u00b7 +3 attack damage",
+  "enemies": [
+   [
+    "heavy",
+    30
+   ],
+   [
+    "scout",
+    9
+   ]
+  ],
+  "attackBonus": 3
+ },
+ {
+  "name": "Advanced Scouts",
+  "difficulty": "Late magic trial \u00b7 +4 attack damage",
+  "attackBonus": 4,
+  "enemies": [
+   [
+    "scout",
+    21
+   ],
+   [
+    "scout",
+    21
+   ],
+   [
+    "scout",
+    21
+   ]
+  ]
+ }
+];
+
+const VERSION='0.3.4';const RULES_HASH='3c4d7424632d08b4dd054b4ac339b1e70ad4fda7d5e7b5b1a24ac7598acb39bd';
+function hash(text){let x=2166136261;for(const c of String(text)){x^=c.charCodeAt(0);x=Math.imul(x,16777619);}return x>>>0;}
+function createBattle(equipped, options={}){
+ if(equipped.length!==3||new Set(equipped).size!==3||equipped.some(i=>!decks.includes(i)))throw Error('Choose three different decks');
+ let selectedItems=[...equipped],state,selection={},projecting=false;
+ const capture=options.capture!==false;
+ const render=()=>{},toast=()=>{};
+ function random(owner){let x=state.rng[owner]??hash(state.seed+'|'+state.node+'|'+owner);x=(x+0x6D2B79F5)>>>0;state.rng[owner]=x;let t=x;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;}
+
+ let presentationFrames=null;
+ function present(type,detail={}){
+  if(projecting||!presentationFrames)return;
+  const {events,pendingDraw,...view}=state;
+  presentationFrames.push(JSON.parse(JSON.stringify({type,...detail,state:view})));
+ }
+ function capturePresentation(resolve){
+  presentationFrames=[];
+  try{return {accepted:resolve(),frames:presentationFrames};}finally{presentationFrames=null;}
+ }
+ function intentOn(view,en,format){
+  const saved=state;state=view;
+  try{return format==='text'?intent(en):format==='details'?intentDetails(en):enemyIntent(en);}finally{state=saved;}
+ }
+const ENEMY_AI_VERSION='intent-ai-2';
+// Growing pressure is public and deterministic; it resets at the next battle.
+function battlePressure(turn=state.turn){return turn<10?0:2+2*Math.floor((turn-10)/3);}
+const enemyMoves={
+ windup:{name:'Wind Up',hits:[],damageType:'physical',channel:'charge',detail:'Preparing Charge for next turn. A chance to heal or prepare.'},
+ charge:{name:'Charge',hits:[16],damageType:'physical',interruptHP:6,interruptWeaken:4,fallback:'stagger',detail:'Armor drops to 0 after this attack for your next action.'},
+ stagger:{name:'Stagger',hits:[4],damageType:'physical',detail:'Charge interrupted. Armor drops to 0 after this weaker attack.'},
+ bite:{name:'Hit',hits:[7],damageType:'physical',detail:'One direct physical attack.'},
+ recovery:{name:'Recovery Hit',hits:[7],damageType:'physical',detail:'0 armor now. Normal armor returns after this attack.'},
+ flurry:{name:'Multi Hit',hits:[3,3,3],damageType:'physical',detail:'Three hits. Weaken reduces the total; retaliation triggers once and can stop later hits by defeating the heavy.'},
+ probe:{name:'Piercing Hit',hits:[8],damageType:'physical',blockPierce:2,detail:'Up to 2 damage bypasses Block. The rest can be blocked normally.'},
+ brace:{name:'Armor Up',hits:[],damageType:'physical',detail:'Adds 2 armor for your next action, then follows with Multi Hit. Used once per heavy.'},
+ spark:{name:'Basic Bolt',hits:[3],damageType:'magic',detail:'One ranged magic attack.'},
+ twins:{name:'Double Bolt',hits:[2,2],damageType:'magic',detail:'Two magic hits. Weaken reduces the total; retaliation triggers once per scout action.'},
+ dive:{name:'Quick Hit',hits:[3],damageType:'physical',detail:'A physical attack. Block protects against it; Ward does not.'},
+ gather:{name:'Charge Magic',hits:[],damageType:'magic',channel:'sunburst',detail:'Preparing Charged Bolt for next turn. A chance to remove the scout or prepare a response.'},
+ sunburst:{name:'Charged Bolt',hits:[7],damageType:'magic',interruptHP:3,interruptWeaken:2,fallback:'fizzle',detail:'A charged magic attack.'},
+ fizzle:{name:'Weak Bolt',hits:[1],damageType:'magic',detail:'Charged Bolt interrupted; only a weak spark escapes.'},
+ dust:{name:'Ally Ward',hits:[],damageType:'magic',enemyWard:4,detail:'Gives the named ally 4 Ward for your next action. A defeated target makes this move fizzle.'},
+ drift:{name:'Self Ward',hits:[],damageType:'magic',enemyWard:3,cleanse:true,detail:'Removes this scout’s Weaken and gives it 3 Ward for your next action. Used once per scout.'}
+};
+function lockedMove(id,reason,extra={}){
+ const move=enemyMoves[id];
+ return Object.freeze({...move,hits:Object.freeze([...move.hits]),id,reason,...extra});
+}
+function enemyReady(en,id,spacing=3){return state.turn-(en.usedMoves?.[id]??-100)>=spacing;}
+function planEnemyTurn(){
+ // Read only public, completed battle events. Hands, deck order and current selections are irrelevant.
+ const last=state.lastPartyAction||{},alive=live();let channelBooked=false,supportBooked=false;
+ for(const en of alive){
+  en.damageThisTurn=0;let next;
+  if(en.type==='heavy'){
+   if(en.heavyStep===1)next=lockedMove('charge','The previous Wind Up commits this charge.');
+   else if(en.heavyStep===2)next=lockedMove('recovery','The charge left its armor at 0.');
+   else if(en.followFlurry)next=lockedMove('flurry','Following Armor Up with a flurry.');
+   else if(en.hp<=en.max/2&&!en.braced&&en.lastDamageTaken>=4)next=lockedMove('brace','Wounded by the last action; restoring its armor.');
+   else if(state.turn===1||en.attacksSinceCharge>=2||(last.heal>=4&&enemyReady(en,'windup',4)))next=lockedMove('windup',last.heal>=4?'The player recovered; taking time to prepare a charge.':'Building momentum for a charge.');
+   else if(last.block>=4&&enemyReady(en,'probe'))next=lockedMove('probe','The player used substantial Block last turn; probing its guard.');
+   else if(state.partyHP<=10&&enemyReady(en,'flurry'))next=lockedMove('flurry','The player is hurt; pressing with several quick hits.');
+   else next=lockedMove('bite','Keeping pressure between heavier moves.');
+  }else{
+   const ally=alive.filter(x=>x.id!==en.id&&(x.heavyStep===1||x.lightCharged||x.hp<x.max)).sort((a,b)=>(b.heavyStep===1||b.lightCharged?1:0)-(a.heavyStep===1||a.lightCharged?1:0)||a.hp/a.max-b.hp/b.max||a.id-b.id)[0];
+   if(en.lightCharged)next=lockedMove('sunburst','The previous Charge Magic commits this attack.');
+   else if(en.hp<=en.max/2&&!en.drifted&&en.lastDamageTaken>0)next=lockedMove('drift','Wounded; using a defensive response.',{targetId:en.id});
+   else if(ally&&last.magicDamage>0&&!supportBooked&&enemyReady(en,'dust',3)){
+    next=lockedMove('dust',`Saw magic damage last turn; protecting ${ally.name}.`,{targetId:ally.id});supportBooked=true;
+   }else if(last.ward>=3&&enemyReady(en,'dive',3))next=lockedMove('dive','The player used Ward last turn; switching to a physical attack.');
+   else if(last.heal>0&&enemyReady(en,'twins',2))next=lockedMove('twins','The player healed last turn; keeping up pressure.');
+   else if(!channelBooked&&enemyReady(en,'gather',4))next=lockedMove('gather','Taking an opening to prepare an attack.');
+   else next=lockedMove('spark','Maintaining ranged pressure.');
+  }
+  if(next.channel&&channelBooked)next=lockedMove(en.type==='heavy'?'bite':'spark','An ally is already preparing a heavy move; maintaining pressure.');
+  if(next.channel)channelBooked=true;
+  en.plannedIntent=next;
+ }
+}
+function enemyIntent(en){
+ const planned=en.plannedIntent||lockedMove(en.type==='heavy'?'bite':'spark','');
+ const interrupted=!!planned.fallback&&((en.damageThisTurn||0)>=planned.interruptHP||en.weaken>=planned.interruptWeaken);
+ const move=interrupted?{...enemyMoves[planned.fallback],id:planned.fallback,reason:planned.reason}:planned;
+ let weak=en.weaken||0;
+ const pressure=battlePressure(),bonus=(en.attackBonus||0)+pressure;
+ // Add once per attacking action, including an interrupted attack, before Weaken.
+ const rawHits=move.hits.map((hit,i)=>hit+(i===0?bonus:0));
+ const hits=rawHits.map(hit=>{const reduction=Math.min(weak,hit);weak-=reduction;return hit-reduction;});
+ return {...move,hits,rawHits,pressure,damage:hits.reduce((a,b)=>a+b,0),rawDamage:rawHits.reduce((a,b)=>a+b,0),calm:!rawHits.length,interrupted,planned};
+}
+function intent(en){
+ const it=enemyIntent(en);
+ if(!it.rawHits.length){
+  if(it.id==='windup')return `Wind Up → Charge ${16+(en.attackBonus||0)+battlePressure(state.turn+1)} PHY`;
+  if(it.id==='gather')return `Charge Magic → Charged Bolt ${7+(en.attackBonus||0)+battlePressure(state.turn+1)} MAG`;
+  if(it.enemyWard){const target=state.enemies.find(x=>x.id===it.targetId);return `${it.name} · ${it.enemyWard} Ward → ${target?.name||'self'}`;}
+  return `${it.name} · +2 armor next turn`;
+ }
+ const damage=it.hits.length>1?`${it.hits.join(' + ')} = ${it.damage}`:`${it.damage}`;
+ return `${it.interrupted?'Interrupted · ':''}${it.name} · ${damage} ${it.damageType==='magic'?'✦ MAG':'⚔ PHY'}${it.blockPierce?' · bypass '+it.blockPierce+' Block':''}`;
+}
+function intentDetails(en){
+ const it=enemyIntent(en),p=it.planned;
+ let text=`<div class="intent-why">${p.reason}</div><div>${it.detail}</div>`;
+ if(en.attackBonus)text+=`<p>Encounter bonus: +${en.attackBonus} damage per attack, included in the announced total.</p>`;
+ if(it.pressure)text+=`<p>Turn pressure: +${it.pressure} damage per attack, included in the announced total. Applied once before Weaken, Block and Ward.</p>`;
+ if(p.fallback)text+=`<div class="interrupt-rule ${it.interrupted?'ready':''}">${it.interrupted?'Interrupted':'Interrupt'}: ${p.interruptHP} HP damage this turn OR Weaken ${p.interruptWeaken}.<br>Now: ${en.damageThisTurn||0}/${p.interruptHP} damage · ${en.weaken||0}/${p.interruptWeaken} Weaken. ${it.interrupted?'':`Fallback: ${enemyMoves[p.fallback].name} ${enemyMoves[p.fallback].hits.reduce((a,b)=>a+b,0)+(en.attackBonus||0)+battlePressure()} before Weaken.`}</div>`;
+ if(p.id==='dust'&&!live().some(x=>x.id===p.targetId))text+='<div class="interrupt-rule ready">The announced ally was defeated. This move will fizzle.</div>';
+ return text;
+}
+function previewInterrupts(eff){
+ const notes=[];
+ for(const en of live()){
+  const p=en.plannedIntent;if(!p?.fallback)continue;
+  const result=eff.results.find(r=>r.enemy.id===en.id);
+  if(result?.willDie){notes.push(`${en.name}: defeated before ${p.name}.`);continue;}
+  const damage=(en.damageThisTurn||0)+(result?.hpDamage||0),weak=Math.max(en.weaken||0,en.id===eff.target?eff.weaken:0);
+  if(damage>=p.interruptHP||weak>=p.interruptWeaken)notes.push(`${en.name}: this action interrupts ${p.name} → ${enemyMoves[p.fallback].name}.`);
+ }
+ return notes;
+}
+function dealRetaliation(en,amount,type,label){
+ if(!amount||en.dead)return;
+ const absorbed=type==='magic'?Math.min(en.ward||0,amount):0;en.ward=Math.max(0,(en.ward||0)-absorbed);
+ const dmg=amount-absorbed;state.stats.damage+=Math.min(en.hp,dmg);en.hp=Math.max(0,en.hp-dmg);en.dead=en.hp===0;
+ log(`${label}: ${en.name} −${dmg} HP${absorbed?` (${absorbed} absorbed by enemy Ward)`:''}${en.dead?' · defeated':''}.`);
+ present('retaliation',{enemyId:en.id,name:label});
+}
+function resolveEnemyMove(en){
+ const it=enemyIntent(en),original=en.plannedIntent;en.usedMoves[original.id]=state.turn;
+ if(it.interrupted)state.stats.interrupts++;
+ if(it.interrupted)log(`${en.name}'s ${original.name} is interrupted → ${it.name}.`);
+ if(it.channel){
+  if(it.channel==='charge')en.heavyStep=1;else en.lightCharged=true;
+  log(`${en.name}: ${it.name}. ${it.detail}`);return;
+ }
+ if(it.id==='brace'){
+  en.braced=true;en.followFlurry=true;en.armor=en.shellArmor+2;
+  log(`${en.name}: Armor Up. ${en.armor} armor for your next action; Multi Hit follows.`);return;
+ }
+ if(it.enemyWard){
+  const target=live().find(x=>x.id===it.targetId);
+  if(target){target.ward=Math.max(target.ward||0,it.enemyWard);if(it.cleanse){en.weaken=0;en.drifted=true;}log(`${en.name}: ${it.name} grants ${target.name} ${it.enemyWard} Ward until the next party action ends.`);}
+  else log(`${en.name}: ${it.name} fizzles; the announced ally was defeated.`);
+  return;
+ }
+ if(it.rawHits.length){
+  en.weaken=0;
+  for(let i=0;i<it.hits.length;i++){
+   if(en.dead||state.partyHP<=0)break;
+   const damage=it.hits[i],pool=it.damageType==='magic'?'ward':'block';
+   const bypass=Math.min(damage,it.blockPierce||0),absorbed=Math.min(state[pool],damage-bypass);
+   state[pool]-=absorbed;state.stats.incoming+=Math.min(state.partyHP,damage-absorbed);state.partyHP=Math.max(0,state.partyHP-damage+absorbed);
+   log(`${en.name}: ${it.name}${it.hits.length>1?` hit ${i+1}/${it.hits.length}`:''} · ${damage} ${it.damageType} · ${absorbed} absorbed · ${damage-absorbed} HP lost.`);
+   present('enemyHit',{enemyId:en.id,move:it,hit:i+1,totalHits:it.hits.length,absorbed,damage:damage-absorbed});
+   // One retaliation window per enemy action, including a fully prevented first hit.
+   if(i===0){const counter=state.counter;state.counter=0;dealRetaliation(en,state.fireShield,'magic','Fire Shield');dealRetaliation(en,counter,'physical','Counter');}
+  }
+ }
+ if(en.type==='heavy'){
+  if(original.id==='charge'){en.heavyStep=2;en.armor=0;en.attacksSinceCharge=0;log(`${en.name}'s armor drops: 0 armor for your next action.`);}
+  else{en.heavyStep=0;en.armor=en.shellArmor;en.followFlurry=false;en.attacksSinceCharge++;}
+ }else if(original.id==='sunburst')en.lightCharged=false;
+}
+function enemyPhase(){
+ state.phase='enemies';
+ // Enemy Ward protects against the just-completed party action; it never stacks across rounds.
+ for(const en of state.enemies){en.ward=0;en.lastDamageTaken=en.damageThisTurn||0;}
+ for(const en of state.enemies){if(en.dead||en.hp<=0||state.partyHP<=0)continue;const shownMove=enemyIntent(en);present('enemyStart',{enemyId:en.id,move:shownMove});resolveEnemyMove(en);present('enemyEnd',{enemyId:en.id,move:shownMove});}
+ state.block=0;state.ward=0;state.fireShield=0;state.counter=0;
+ if(state.partyHP<=0){finish(false);return;}if(!live().length){finish(true);return;}
+ state.turn++;state.pairsPlayed=0;state.phase='party';planEnemyTurn();
+ if(state.turn===8)log('Turn pressure begins on turn 10: +2 damage per enemy attack, growing by +2 every three turns.');
+ if(state.turn>=10&&(state.turn-10)%3===0)log(`Turn pressure rises: +${battlePressure()} damage per enemy attack, already included in the intentions.`);
+ render();
+}
+
+function freshCard(deck,name){return {...cardData[deck].find(c=>c.name===name),owner:deck,id:deck+':'+name}}
+function startBattle(index=0, hp=30, seed="arena", node="practice"){
+ const enc=encounters[index];
+ if(!enc||!Number.isInteger(hp)||hp<1||hp>30)throw Error("Invalid battle");
+ state={rulesVersion:ENEMY_AI_VERSION,lastPartyAction:null,encounter:index,partyHP:hp,maxHP:30,seed:String(seed),node,rng:{},stats:{healing:0,incoming:0,damage:0,interrupts:0},events:[],block:0,ward:0,fireShield:0,counter:0,prepared:{},mark:null,turn:1,pairsPlayed:0,actionsPlayed:0,pendingRefills:[],phase:'party',
+ enemies:enc.enemies.map(([type,hp,step=0,armor=4],i)=>({id:i,type,attackBonus:enc.attackBonus||0,name:type==='heavy'?`Heavy ${String.fromCharCode(65+i)}`:`Scout ${String.fromCharCode(65+i)}`,hp,max:hp,armor:type==='heavy'?(step===2?0:armor):0,shellArmor:armor,heavyStep:step,weaken:0,ward:0,usedMoves:{},attacksSinceCharge:0,braced:false,followFlurry:false,lightCharged:false,drifted:false,lastDamageTaken:0,damageThisTurn:0,dead:false})),decks:{},hands:{},discards:{},log:[],over:false};
+ for(const owner of selectedItems){state.discards[owner]=[];state.decks[owner]=shuffle(cardData[owner].map(c=>freshCard(owner,c.name)),owner);state.hands[owner]=[draw(owner),draw(owner)];}
+ selection={lead:null,partner:null,target:null};log('Each turn: play two pairs, each with a partner from another deck and one extra discard. Use all six cards. Enemies act after pair two, then all decks refill.');planEnemyTurn();render();
+}
+function shuffle(a,owner){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(random(owner)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function draw(owner){if(!state.decks[owner].length){state.decks[owner]=shuffle(state.discards[owner],owner);state.discards[owner]=[]}return state.decks[owner].shift()||null}
+function log(s){if(projecting||!capture)return;state.log.unshift({text:s,turn:state.turn});state.log=state.log.slice(0,30);state.events.push({type:'log',text:s,turn:state.turn});}
+function live(){return state.enemies.filter(e=>!e.dead&&e.hp>0)}
+function canSupport(a,b){return !!a&&!!b&&a.owner!==b.owner}
+function reason(a,b){return canSupport(a,b)?'':'Choose a card from another deck.'}
+function refillChoices(lead,partner){return (state.discards?.[lead.owner]||[]).filter(c=>c.id!==lead.id&&c.id!==partner?.id)}
+function previewAction(lead,partner,target,choices={}){
+ const a=lead.action,chosen=live().find(e=>e.id===target?.id)||live()[0];
+ const eff={damage:a.damage||0,damageType:a.element?'magic':'physical',element:a.element||'physical',all:!!a.all,pierce:a.pierce||0,block:a.block||0,ward:a.ward||0,heal:a.heal||0,weaken:a.weaken||0,fireShield:0,counter:a.counter||0,mark:a.mark||0,prepare:[],consumePrepare:null,consumeMark:false,refill:null,scry:null,bonus:0,target:chosen?.id,lines:[],results:[],targetIds:[]};
+ if(a.prepare)eff.prepare.push({owner:lead.owner,value:a.prepare,kind:a.prepareKind||'damage'});
+ if(a.retrieve)eff.refill={owner:lead.owner};
+ if(a.scry)eff.scry={owner:lead.owner};
+ // Only the leading deck's previously stored preparation can be consumed.
+ const prep=state.prepared?.[lead.owner];
+ if(prep&&((prep.kind==='either'&&a.heal)||a.damage)){
+  if(prep.kind==='either'&&a.heal)eff.heal+=prep.value;else eff.bonus+=prep.value;
+  eff.consumePrepare=lead.owner;
+ }
+ if(partner){const n=partner.value||0;switch(partner.kind){
+  case 'ember':if(a.block||a.ward){eff[a.ward>(a.block||0)?'ward':'block']+=2;eff.fireShield=2}else{if(eff.damage)eff.bonus+=2;else{eff.damage=3;eff.element='fire'}}break;
+  case 'force':case 'light':case 'trick':if(eff.damage)eff.bonus+=n;else{eff.damage=n;eff.element=partner.kind==='light'?'light':partner.kind==='trick'?'magic':'physical'}break;
+  case 'spread':if(eff.damage){if(a.all)eff.bonus+=2;else eff.damage=Math.floor(eff.damage*.65)}else{eff.damage=3;eff.element=partner.owner==='Control'?'wind':'physical'}eff.all=true;break;
+  case 'pierce':if(eff.damage){eff.chosenPierce=Math.max(eff.pierce,2);if(eff.pierce===99)eff.bonus+=1}else eff.mark=3;break;
+  case 'block':eff.block+=n;break;
+  case 'ward':eff.ward+=n;break;
+  case 'defense':eff[a.ward>(a.block||0)?'ward':'block']+=n;break;
+  case 'heal':eff.heal+=n;break;
+  case 'weaken':eff.weaken+=n;break;
+  case 'mark':eff.mark=n;break;
+  case 'prepareLead':eff.prepare.push({owner:lead.owner,value:n,kind:'damage'});break;
+  case 'prepareRecovery':eff.prepare.push({owner:'Recovery',value:n,kind:'either'});break;
+  case 'counter':eff.block+=2;eff.counter=Math.max(eff.counter,n);break;
+  case 'decoy':eff.block+=2;eff.ward+=2;break;
+  case 'retrieve':eff.refill={owner:lead.owner};break;
+  case 'scry':eff.ward+=n;eff.scry={owner:lead.owner};break;
+ }}
+ if(eff.damage&&!a.damage)eff.damageType=partner?.kind==='force'||(partner?.kind==='spread'&&partner.owner==='Assault')?'physical':'magic';
+ eff.weaken=Math.min(6,eff.weaken);
+ if(eff.refill){const options=refillChoices(lead,partner);eff.refill.card=options.find(c=>c.id===choices.refillId)||options[0]||null;if(!options.length)eff.prepare.push({owner:lead.owner,value:1,kind:'damage'});}
+ if(eff.scry){eff.scry.card=choices.revealDraw?(state.decks?.[lead.owner]?.[0]||null):null;eff.scry.hasDraw=!!state.decks?.[lead.owner]?.length;eff.scry.bottom=false;}
+ // Two new preparations in one action reinforce the stronger one by 1, capped at 4.
+ eff.prepare=Object.values(eff.prepare.reduce((out,p)=>{const old=out[p.owner];out[p.owner]=old?{owner:p.owner,value:Math.min(4,Math.max(old.value,p.value)+1),kind:old.kind==='either'||p.kind==='either'?'either':'damage'}:p;return out;},{}));
+ const targets=eff.damage?(eff.all?live():chosen?[chosen]:[]):[];
+ eff.results=targets.map(en=>{
+  let raw=eff.damage+(en.id===chosen?.id?eff.bonus:0);
+  if(state.mark&&state.mark.target===en.id&&state.mark.expires>=state.actionsPlayed){raw+=state.mark.value;eff.consumeMark=true;}
+  const pierced=en.id===chosen?.id?(eff.chosenPierce??eff.pierce):eff.pierce;
+  const armor=Math.max(0,en.armor-pierced),afterArmor=Math.max(0,raw-armor);
+  const wardAbsorbed=eff.damageType==='magic'?Math.min(en.ward||0,afterArmor):0,hpDamage=afterArmor-wardAbsorbed;
+  return {enemy:en,raw,armor,afterArmor,wardAbsorbed,hpDamage,willDie:hpDamage>=en.hp};
+ });
+ eff.targetIds=eff.results.map(r=>r.enemy.id);eff.armorIgnore=eff.pierce===99;
+ if(!choices.quiet){
+ for(const r of eff.results)eff.lines.push(`${r.enemy.name}: ${r.raw} ${eff.element==='physical'?'':eff.element+' '}${eff.damageType} damage − ${r.armor} armor${r.wardAbsorbed?' − '+r.wardAbsorbed+' enemy Ward':''} = ${r.hpDamage} HP${r.willDie?' · defeat':''}.`);
+ if(eff.weaken)eff.lines.push(`Weaken ${eff.weaken} on ${chosen?.name||'the chosen enemy'} for its next attack (maximum 6).`);
+ if(eff.mark)eff.lines.push(`After this action, Mark ${chosen?.name||'the chosen enemy'} for +${eff.mark} on the next party attack; expires after next party action.`);
+ if(eff.block)eff.lines.push(`Gain ${eff.block} Block for this enemy phase.`);
+ if(eff.ward)eff.lines.push(`Gain ${eff.ward} Ward for this enemy phase.`);
+ if(eff.heal)eff.lines.push(`Restore ${Math.min(eff.heal,state.maxHP-state.partyHP)} HP (${eff.heal} before the HP cap).`);
+ if(eff.fireShield)eff.lines.push(`Fire Shield: ${eff.fireShield} magic damage once per attacker action this enemy phase, ignoring armor but respecting enemy Ward.`);
+ if(eff.counter)eff.lines.push(`Counter: ${eff.counter} physical damage to the first attacker this phase, ignoring armor and enemy Ward.`);
+ if(eff.consumePrepare)eff.lines.push(`Consume ${lead.owner}'s stored preparation.`);
+ for(const p of eff.prepare)eff.lines.push(`Prepare ${p.owner}: +${p.value} to one target on its next ${p.kind==='either'?'healing or damaging':'damaging'} lead; replaces previous preparation.`);
+ if(eff.refill)eff.lines.push(eff.refill.card?`Refill ${lead.owner} with ${eff.refill.card.name} from its prior discard.`:'No prior discard available; prepare +1 instead.');
+ if(eff.scry)eff.lines.push(eff.scry.card?`${lead.owner}'s next draw is ${eff.scry.card.name}: ${eff.scry.bottom?'move to bottom':'keep on top'}.`:eff.scry.hasDraw?'After committing, inspect the next draw and choose whether to keep it or move it to the bottom.':'Draw pile empty: no card to inspect before reshuffling.');
+ eff.lines.push(...previewInterrupts(eff));
+ }
+ return eff;
+}
+function resolveEffect(eff,label){
+ const details=[];
+ let totalDamage=0;
+ for(const r of eff.results){const damage=Math.min(r.enemy.hp,r.hpDamage);totalDamage+=damage;r.enemy.hp-=damage;r.enemy.ward=Math.max(0,(r.enemy.ward||0)-r.wardAbsorbed);r.enemy.damageThisTurn=(r.enemy.damageThisTurn||0)+damage;r.enemy.dead=r.enemy.hp===0;details.push(`${r.enemy.name} −${damage} HP${r.wardAbsorbed?' · '+r.wardAbsorbed+' absorbed by enemy Ward':''}${r.enemy.dead?' defeated':''}`);} 
+ const chosen=live().find(e=>e.id===eff.target);
+ if(eff.weaken&&chosen)chosen.weaken=Math.max(chosen.weaken,eff.weaken);
+ // New marks are assigned after damage; a mark cannot boost the action placing it.
+ if(eff.consumeMark||(state.mark&&state.mark.expires<=state.actionsPlayed))state.mark=null;
+ if(eff.mark&&chosen)state.mark={target:chosen.id,value:eff.mark,expires:state.actionsPlayed+1};
+ if(eff.consumePrepare)delete state.prepared[eff.consumePrepare];
+ for(const p of eff.prepare)state.prepared[p.owner]={value:p.value,kind:p.kind};
+ state.block+=eff.block;state.ward+=eff.ward;state.fireShield=Math.max(state.fireShield,eff.fireShield);state.counter=Math.max(state.counter,eff.counter);
+ const healed=Math.min(eff.heal,state.maxHP-state.partyHP);state.partyHP+=healed;state.stats.healing+=healed;state.stats.damage+=totalDamage;
+ state.lastPartyAction={damage:totalDamage,magicDamage:eff.damageType==='magic'?totalDamage:0,block:eff.block,ward:eff.ward,heal:healed,setup:eff.prepare.length>0};
+ if(eff.block)details.push(`+${eff.block} Block`);if(eff.ward)details.push(`+${eff.ward} Ward`);if(healed)details.push(`+${healed} HP`);
+ if(eff.weaken&&chosen)details.push(`Weaken ${eff.weaken}`);if(eff.mark&&chosen)details.push(`Mark ${eff.mark}`);
+ if(eff.fireShield)details.push(`Fire Shield ${eff.fireShield}`);if(eff.counter)details.push(`Counter ${eff.counter}`);
+ for(const p of eff.prepare)details.push(`Prepare ${p.owner} +${p.value}`);
+ log(`<strong>${label}</strong>: ${details.join(' · ')||'draw control'}.`);
+}
+function commit(){
+ if(state.over||state.phase!=='party')return;const {lead,partner,discard}=selection;if(!lead||!partner||!discard)return;
+ if(!state.hands[lead.owner]?.some(c=>c.id===lead.id))return;
+ if(partner&&(!canSupport(lead,partner)||!state.hands[partner.owner]?.some(c=>c.id===partner.id)))return;
+ if([lead.id,partner.id].includes(discard.id)||!state.hands[discard.owner]?.some(c=>c.id===discard.id))return;
+ const eff=previewAction(lead,partner,selection.target,{...selection,revealDraw:true});
+ eff.discardCost=discard;
+ if(eff.scry?.card){
+  state.pendingDraw={lead,partner,eff};state.phase='drawChoice';render();
+
+  return;
+ }
+ completeAction(lead,partner,eff);
+}
+function chooseDraw(bottom){
+ if(state.phase!=='drawChoice'||!state.pendingDraw)return;
+ const {lead,partner,eff}=state.pendingDraw;delete state.pendingDraw;eff.scry.bottom=!!bottom;
+ completeAction(lead,partner,eff);
+}
+function finishCardTurn(played,retrieved=null){
+ for(const c of played){state.hands[c.owner]=state.hands[c.owner].filter(x=>x.id!==c.id);state.discards[c.owner].push(c);}
+ if(retrieved)state.pendingRefills.push(retrieved);
+ state.pairsPlayed++;state.actionsPlayed++;state.phase='party';
+ selection={};present('pair',{played:played.map(c=>c.id)});
+ if(!live().length){finish(true);present('refillStart');return;}
+ // Both pairs use the same six-card hand; no enemies or refills between them.
+ if(state.pairsPlayed<2){log('Pair 1 of 2 complete. Play your second pair and discard the remaining card; enemies act afterward.');render();return;}
+ enemyPhase();
+ present('refillStart');
+ if(state.over)return;
+ // Recycle choices from either pair replace normal end-of-turn draws.
+ for(const card of state.pendingRefills){state.hands[card.owner].push(card);log(`Recycle retrieves ${card.name}.`);present('draw',{owner:card.owner,cardId:card.id,retrieved:true});}
+ state.pendingRefills=[];
+ for(const owner of selectedItems)while(state.hands[owner].length<2){const c=draw(owner);if(!c)break;state.hands[owner].push(c);present('draw',{owner,cardId:c.id});}
+}
+
+function completeAction(lead,partner,eff){
+ if(eff.refill?.card)state.discards[eff.refill.owner]=state.discards[eff.refill.owner].filter(c=>c.id!==eff.refill.card.id);
+ if(eff.scry?.card&&eff.scry.bottom){const deck=state.decks[eff.scry.owner];deck.push(deck.shift());log(`Moved ${eff.scry.card.name} to the bottom.`);}
+ log(`Discard ${eff.discardCost.name} (${eff.discardCost.owner}) to pay for the pair; no effect.`);
+ resolveEffect(eff,`${eff.fireShield?'Fire Shield · ':''}${lead.name} + ${partner.name}`);
+ finishCardTurn([lead,partner,eff.discardCost],eff.refill?.card);
+}
+function finish(win){state.over=true;state.phase=win?'victory':'defeat';selection={lead:null,partner:null,target:null};log(win?'Encounter won.':'The player is defeated.');render();}
+
+function cardById(id){for(const owner of selectedItems){const found=state.hands[owner].find(c=>c.id===id);if(found)return found;}return null;}
+function valid(a){
+ if(!state||!a||typeof a!=='object'||state.over)return false;
+ if(state.phase==='drawChoice')return a.type==='draw'&&typeof a.bottom==='boolean';
+ if(state.phase!=='party')return false;
+ if(a.type!=='card')return false;
+ const lead=cardById(a.lead),partner=cardById(a.partner),discard=cardById(a.discard);
+ if(!discard||[a.lead,a.partner].includes(a.discard))return false;
+ if(!lead||!partner||!canSupport(lead,partner)||!live().some(e=>e.id===a.target))return false;
+ if(a.refillId&&(!lead.action.retrieve&&partner.kind!=='retrieve'||!refillChoices(lead,partner).some(c=>c.id===a.refillId)))return false;
+ return true;
+}
+function legalActions(){
+ if(!state||state.over)return [];
+ if(state.phase==='drawChoice')return [{type:'draw',bottom:false},{type:'draw',bottom:true}];
+ if(state.phase!=='party')return [];
+ const cards=selectedItems.flatMap(o=>state.hands[o]),targets=live(),out=[];
+ for(const lead of cards)for(const partner of cards.filter(c=>c.owner!==lead.owner)){
+  const retrieves=lead.action.retrieve||partner.kind==='retrieve',refs=retrieves?refillChoices(lead,partner):[];
+  for(const target of targets)for(const refill of refs.length?refs:[null])for(const discard of cards.filter(c=>c.id!==lead.id&&c.id!==partner.id))out.push({type:'card',lead:lead.id,partner:partner.id,discard:discard.id,target:target.id,...(refill?{refillId:refill.id}:{})});
+ }
+ return out;
+}
+function act(a){
+ if(!valid(a))return false;
+ if(capture)state.events.push({type:'decision',turn:state.turn,action:JSON.parse(JSON.stringify(a))});
+ if(a.type==='draw')chooseDraw(a.bottom);
+
+ else{selection={lead:cardById(a.lead),partner:cardById(a.partner),discard:cardById(a.discard),target:live().find(e=>e.id===a.target),refillId:a.refillId};commit();}
+ return true;
+}
+// Policies see public information only, including a Forecast reveal after commitment.
+function observe(){
+ const {decks,rng,pendingDraw,events,log,...publicState}=state;
+ return JSON.parse(JSON.stringify({...publicState,decks:selectedItems,drawCounts:Object.fromEntries(selectedItems.map(o=>[o,decks[o].length])),reveal:pendingDraw?.eff.scry?{owner:pendingDraw.eff.scry.owner,card:pendingDraw.eff.scry.card}:null}));
+}
+// Resolve the current announced phase without future draws or any live-state mutation.
+function project(a){
+ if(!valid(a)||a.type!=='card')return null;
+ const saved=state,sel=selection,enemyBefore=saved.enemies.reduce((s,e)=>s+e.hp,0);
+ state={...saved,enemies:saved.enemies.map(e=>({...e,usedMoves:{...e.usedMoves}})),prepared:{...saved.prepared},mark:saved.mark?{...saved.mark}:null,stats:{...saved.stats},log:[],events:[]};projecting=true;
+ try{
+  const target=live().find(e=>e.id===a.target),effect=previewAction(cardById(a.lead),cardById(a.partner),target,{refillId:a.refillId,quiet:true});
+  resolveEffect(effect,'');if(!live().length)finish(true);else if(state.pairsPlayed===1)enemyPhase();
+  return {hp:state.partyHP,death:state.partyHP<=0,win:state.phase==='victory',damage:enemyBefore-state.enemies.reduce((s,e)=>s+e.hp,0),kills:saved.enemies.filter(e=>!e.dead).length-live().length,healing:state.stats.healing-saved.stats.healing,incoming:state.stats.incoming-saved.stats.incoming,interrupts:state.stats.interrupts-saved.stats.interrupts,enemyHP:state.enemies.reduce((s,e)=>s+e.hp,0),remaining:live().length,prepare:effect.prepare,mark:effect.mark,refill:effect.refill?.card?.id||null,blocked:effect.block+effect.ward};
+ }finally{state=saved;selection=sel;projecting=false;}
+}
+function previewOn(s,lead,partner,target,choices={}){const saved=state;state=s;try{return previewAction(lead,partner,target,{...choices,revealDraw:false});}finally{state=saved;}}
+function restore(snapshot){
+ state=JSON.parse(JSON.stringify(snapshot));
+ if(state.pendingDraw)for(const r of state.pendingDraw.eff.results)r.enemy=state.enemies.find(e=>e.id===r.enemy.id);
+ selection={};return state;
+}
+return {capturePresentation,intentOn,get state(){return state;},get decks(){return [...selectedItems];},start:startBattle,act,valid,legalActions,observe,project,previewOn,restore,freshCard,canSupport,refillChoices,live,intent,enemyIntent,intentDetails,previewInterrupts,
+ preview:(a,b,t,c)=>previewAction(a,b,t,{...c,revealDraw:false}),snapshot:()=>JSON.parse(JSON.stringify(state)),
+ fixtures:{resolveEffect,resolveEnemyMove,enemyPhase,planEnemyTurn,lockedMove,enemyMoves}};
+
+}
+const api={VERSION,RULES_HASH,hash,decks,cardData,encounters,itemIcons,itemClass,itemArchetypes,enemyMoves: null,createBattle};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CombatEngine=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+(function(root){
+const S=typeof module!=='undefined'&&module.exports?require('./battle-core.js'):root.CombatEngine;
+const CONFIG='playtest-route-two-pairs-harder-enemies';
+const MAP=[
+ [{id:'scouts',name:'Opening Encounter',encounter:0,detail:'Two scouts · 8 HP each',threat:'Read magic intentions',icon:'✦'}],
+ [{id:'heavy',name:'Armored Opponent',encounter:1,detail:'Heavy · 26 HP · 4 armor',threat:'Interrupt its Charge',icon:'◆'}],
+ [{id:'rest1',name:'Rest Stop 1',rest:true,detail:'Recover missing HP',icon:'♨'}],
+ [{id:'patrol',name:'Heavy Patrol',encounter:3,detail:'Two heavies · 18 HP each · +3 attack',threat:'Physical pressure · one starts with 0 armor',icon:'◆'},
+  {id:'swarm',name:'Scout Squad',encounter:4,detail:'Three scouts · 18 HP each · +4 attack',threat:'Veteran scouts · +1 damage per attack',icon:'✦'}],
+ [{id:'crossing',name:'Mixed Encounter',encounter:6,detail:'Heavy 30 HP + scout 9 HP · +3 attack',threat:'Mixed attacks',icon:'⚔'}],
+ [{id:'plated',name:'Armor Challenge',encounter:5,detail:'Heavy · 48 HP · 6 armor · +3 attack',threat:'Bring piercing or exploit its armor opening',icon:'◆'},
+  {id:'moon',name:'Advanced Scouts',encounter:7,detail:'Three scouts · 21 HP each · +4 attack',threat:'Advanced scouts · +1 damage per attack',icon:'✦'}],
+ [{id:'rest2',name:'Rest Stop 2',rest:true,detail:'Catch your breath before the boss',icon:'♨'}],
+ [{id:'boss',name:'Final Encounter',encounter:2,detail:'Heavy 30 HP + two scouts 9 HP · +3 attack',threat:'Final boss · mixed intentions',icon:'♛'}]
+];
+const CONFIG_HASH=Object.fromEntries([6,8,10].map(camp=>[camp,S.hash(JSON.stringify({MAP,camp,maxHP:30}))]));
+function createRun({seed='arena',decks=['Control','Assault','Recovery'],camp=8,capture=true,attemptId=null}={}){
+ if(![6,8,10].includes(camp))throw Error('Invalid camp setting');
+ const battle=S.createBattle(decks,{capture});
+ let run={version:S.VERSION,rulesHash:S.RULES_HASH,config:CONFIG,configHash:CONFIG_HASH[camp],seed:String(seed),decks:[...decks],camp,attemptId:attemptId||String(Date.now())+'-'+Math.random().toString(36).slice(2,8),hp:30,maxHP:30,step:0,phase:'map',path:[],history:[],fights:0,turns:0,cardHealing:0,campHealing:0,campWaste:0,outcome:null,actions:[]};
+ function legal(){if(run.phase==='map')return MAP[run.step].map(n=>({type:'visit',node:n.id}));if(run.phase==='battle')return battle.legalActions();if(run.phase==='rest'||run.phase==='afterBattle')return [{type:'continue'}];return [];}
+ function act(action){
+  if(!action||typeof action!=='object')return false;
+  if(run.phase==='map'){
+   const node=MAP[run.step].find(n=>n.id===action.node);if(action.type!=='visit'||!node)return false;
+   run.path.push(node.id);
+   if(node.rest){const before=run.hp,heal=Math.min(run.camp,30-before);run.hp+=heal;run.campHealing+=heal;run.campWaste+=run.camp-heal;run.history.push({node:node.id,name:node.name,kind:'rest',entryHP:before,exitHP:run.hp,healing:heal,wasted:run.camp-heal});run.phase='rest';}
+   else{battle.start(node.encounter,run.hp,run.seed,node.id);run.phase='battle';}
+  }else if(run.phase==='rest'||run.phase==='afterBattle'){
+   if(action.type!=='continue')return false;run.step++;run.phase='map';
+  }else if(run.phase==='battle'){
+   if(!battle.act(action))return false;
+   run.hp=battle.state.partyHP;
+   if(battle.state.over){
+    const b=battle.state,won=b.phase==='victory',node=MAP[run.step].find(n=>n.id===run.path.at(-1));
+    const entry=run.history.at(-1)?.exitHP??30;
+    run.turns+=b.turn;run.cardHealing+=b.stats.healing;if(won)run.fights++;
+    run.history.push({node:node.id,name:S.encounters[node.encounter].name,kind:'battle',entryHP:entry,exitHP:b.partyHP,turns:b.turn,won,healing:b.stats.healing,incoming:b.stats.incoming,damage:b.stats.damage,interrupts:b.stats.interrupts,...(capture?{events:b.events}:{} )});
+    if(!won||node.id==='boss'){run.phase='result';run.outcome=won?'victory':'defeat';}else run.phase='afterBattle';
+   }
+  }else return false;
+  if(capture)run.actions.push({...action});return true;
+ }
+ function replay(){return {schema:1,version:S.VERSION,rulesHash:S.RULES_HASH,config:CONFIG,configHash:CONFIG_HASH[camp],seed:run.seed,decks:run.decks,camp:run.camp,attemptId:run.attemptId,actions:run.actions};}
+ return {get state(){return run;},battle,legal,act,replay,summary:()=>({version:run.version,config:run.config,seed:run.seed,decks:run.decks,camp:run.camp,path:run.path,outcome:run.outcome,fights:run.fights,hp:run.hp,turns:run.turns,cardHealing:run.cardHealing,campHealing:run.campHealing,campWaste:run.campWaste,history:run.history.map(({events,...x})=>x)})};
+}
+function loadReplay(record,options={}){
+ if(record?.schema!==1||record.version!==S.VERSION||record.config!==CONFIG||record.rulesHash!==S.RULES_HASH||record.configHash!==CONFIG_HASH[record.camp]||!Array.isArray(record.actions)||record.actions.length>20000)throw Error('Incompatible run file');
+ const run=createRun({...record,...options});for(const a of record.actions)if(!run.act(a))throw Error('Invalid replay decision');return run;
+}
+const api={MAP,CONFIG,createRun,loadReplay};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CombatRun=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+const {decks,cardData,encounters,itemIcons,itemClass,itemArchetypes}=CombatEngine;
+let engine=CombatEngine.createBattle(['Control','Assault','Recovery']);engine.start(0);
+let state=engine.state,selectedItems=engine.decks,pendingItems=[...selectedItems],selection={lead:null,partner:null,target:null},toastTimer;
+let runSession=null,screen='title',startKit=['Control','Assault','Recovery'],saveNotice='';
+const SAVE_KEY='card-combat-playtest-v034-run';
+function freshCard(o,n){return engine.freshCard(o,n)}
+function canSupport(a,b){return engine.canSupport(a,b)}
+function live(){return state.enemies.filter(e=>!e.dead&&e.hp>0)}
+function previewAction(a,b,t,c){return engine.previewOn(state,a,b,t,c)}
+function refillChoices(a,b){return (state.discards[a.owner]||[]).filter(c=>c.id!==a.id&&c.id!==b?.id)}
+function intent(e){return engine.intentOn(state,e,'text')}
+function enemyIntent(e){return engine.intentOn(state,e)}
+function intentDetails(e){return engine.intentOn(state,e,'details').replace(/<p>Turn pressure:[\s\S]*?<\/p>/g,'')}
+function startBattle(index=0){if(runSession&&screen==='battle')return;cancelBattleAnimation();runSession=null;engine=CombatEngine.createBattle(selectedItems);engine.start(index,30,'practice-'+Date.now());screen='practice';selection={};render()}
+function dispatch(a){
+ if(battleAnimating)return;
+ const before=battleViewSnapshot(),isRun=runSession&&screen==='battle',activeEngine=engine,activeRun=runSession;
+ const pending=engine.state.pendingDraw;
+ const spent=a.type==='draw'&&pending?{lead:pending.lead.id,partner:pending.partner.id,discard:pending.eff.discardCost.id,target:pending.eff.target}:a;
+ const {accepted,frames}=engine.capturePresentation(()=>isRun?runSession.act(a):engine.act(a));if(!accepted)return;
+ selection={};
+ const destination=isRun?runSession.state.phase:screen;
+ if(isRun)saveRun();
+ if(!frames.some(f=>f.type==='pair')){screen=destination;render();return;}
+ animateBattleTurn(before,spent,frames,()=>{
+  if(engine!==activeEngine||runSession!==activeRun)return;
+  if(isRun&&screen==='battle')screen=destination;
+  render();
+ });
+}
+function clearSelection(){if(battleAnimating||state.phase!=='party')return;selection={target:selection.target};render();}
+function chooseCard(owner,index){
+ if(battleAnimating||state.over||state.phase!=='party')return;
+ const c=state.hands[owner]?.[index];if(!c)return;
+ if(selection.lead?.id===c.id)selection={target:selection.target};
+ else if(selection.partner?.id===c.id){selection.partner=null;selection.discard=null;selection.refillId=null;}
+ else if(selection.discard?.id===c.id)selection.discard=null;
+ else if(!selection.lead)selection={lead:c,target:selection.target||live()[0]};
+ else if(!selection.partner){if(!canSupport(selection.lead,c)){toast('Choose a partner from another deck.');return;}selection.partner=c;}
+ else selection.discard=c;
+ render();document.getElementById('hand-'+owner+'-'+index)?.focus({preventScroll:true});
+}
+function selectEnemy(id){if(battleAnimating||state.over||state.phase!=='party')return;selection.target=live().find(e=>e.id===id);render();}
+function selectedAction(){
+ if(!selection.lead||!selection.partner||!selection.discard)return null;
+ return {type:'card',lead:selection.lead.id,partner:selection.partner.id,discard:selection.discard.id,target:selection.target?.id??live()[0]?.id,...(selection.refillId?{refillId:selection.refillId}:{})};
+}
+function commit(){const a=selectedAction();if(a)dispatch(a);}
+function chooseDraw(bottom){document.getElementById('modal').classList.add('hidden');dispatch({type:'draw',bottom});}
+function clearOverlays(){document.getElementById('modal').classList.add('hidden');document.getElementById('cardBook').classList.add('hidden');document.getElementById('kitPanel').classList.add('hidden');}
+function home(){cancelBattleAnimation();clearOverlays();if(runSession)saveRun();screen='title';render();}
+function viewRoute(){if(!runSession||screen!=='battle'||battleAnimating||state.phase==='drawChoice')return;screen='mapView';render();window.scrollTo(0,0);}
+function setupRun(){clearOverlays();screen='setup';render();}
+function toggleStartItem(deck){if(startKit.includes(deck))startKit=startKit.filter(x=>x!==deck);else if(startKit.length<3)startKit.push(deck);else{toast('Remove one deck before adding another.');return;}renderSetup();}
+function newRun(){if(screen!=='setup'||startKit.length!==3)return;cancelBattleAnimation();const input=document.getElementById('seedInput').value.trim();const seed=input||'arena-'+Date.now().toString(36);runSession=CombatRun.createRun({seed:seed.slice(0,80),decks:startKit});engine=runSession.battle;screen='map';saveRun();render();}
+function visitNode(id){if(!runSession||!runSession.act({type:'visit',node:id}))return;cancelBattleAnimation();engine=runSession.battle;screen=runSession.state.phase==='battle'?'battle':runSession.state.phase;selection={};saveRun();render();window.scrollTo(0,0);}
+function continueRun(){if(!runSession?.act({type:'continue'}))return;screen=runSession.state.phase;saveRun();render();window.scrollTo(0,0);}
+function saveRun(){if(!runSession)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(runSession.replay()));saveNotice='Saved on this browser.';}catch(e){saveNotice='Browser saving is unavailable. Download your run to resume it later.';}}
+function storedRun(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'null')}catch(e){return null}}
+function resumeRun(record=storedRun()){try{if(!record)throw Error('No saved run');cancelBattleAnimation();runSession=CombatRun.loadReplay(record);engine=runSession.battle;screen=runSession.state.phase==='battle'?'battle':runSession.state.phase;selection={};saveRun();render();}catch(e){toast('This save could not be loaded: '+e.message);}}
+function downloadJSON(data,name){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+function downloadRun(){if(runSession)downloadJSON({...runSession.replay(),summary:runSession.summary()},'Card-Combat-Playtest-v0.3.4-run-'+runSession.state.attemptId+'.json');}
+function summaryText(){const r=runSession.state;return `Card Combat Playtest v${r.version}\nSeed: ${r.seed}\nKit: ${r.decks.join(' / ')}\n${r.outcome||'In progress'} · ${r.fights}/6 fights cleared · ${r.hp}/30 HP\nPath: ${r.path.join(' → ')}\n${r.turns} completed battle turns · Card healing ${r.cardHealing} · Camp healing ${r.campHealing} (${r.campWaste} unused)\nAttempt: ${r.attemptId}\nFeedback: What was confusing? Which pair felt useful or too strong? Where did the difficulty change? Would you play another run?`;}
+async function copySummary(){const text=summaryText();try{await navigator.clipboard.writeText(text);toast('Run summary copied.');}catch(e){showModal('Your run summary',`<textarea class="summary-copy" readonly>${escapeText(text)}</textarea><p>Select the text and copy it, or download the run.</p>`,[{label:'Close',action:"document.getElementById('modal').classList.add('hidden')"}]);}}
+function renderSetup(){document.getElementById('startItems').innerHTML=decks.map(deck=>`<button class="loadout-option ${startKit.includes(deck)?'selected':''}" aria-pressed="${startKit.includes(deck)}" onclick="toggleStartItem('${deck}')">${itemArt(deck)}<span>${deck}<small>${itemArchetypes[deck]}</small></span></button>`).join('');document.getElementById('startCount').textContent=startKit.length+' / 3 selected';document.getElementById('startRunBtn').disabled=startKit.length!==3;}
+function runButtons(){return `<div class="run-actions"><button class="btn" onclick="downloadRun()">Download run / save</button><button class="btn" onclick="copySummary()">Copy summary</button></div><p class="save-note">${escapeText(saveNotice)}</p>`;}
+function historyTable(r){return `<div class="history-scroll"><table class="run-history"><thead><tr><th>Stop</th><th>HP in → out</th><th>Healed</th><th>Turns</th></tr></thead><tbody>${r.history.map(h=>`<tr><td>${h.kind==='rest'?'♨':'⚔'} ${h.name}${h.kind==='battle'&&!h.won?' · defeated':''}</td><td>${h.entryHP} → ${h.exitHP}</td><td>+${h.healing}${h.kind==='rest'&&h.wasted?' ('+h.wasted+' unused)':''}</td><td>${h.turns||'—'}</td></tr>`).join('')}</tbody></table></div>`;}
+function renderMap(readOnly=false){
+ const r=runSession.state,rows=CombatRun.MAP;let paths='';
+ rows.forEach((row,i)=>{if(i===rows.length-1)return;for(let a=0;a<row.length;a++)for(let b=0;b<rows[i+1].length;b++){const x1=row.length===1?50:a?75:25,x2=rows[i+1].length===1?50:b?75:25;paths+=`<path d="M ${x1} ${i*154+125} L ${x2} ${(i+1)*154+12}"/>`;}});
+ document.getElementById('runScreen').innerHTML=`<section class="panel route-panel"><div class="route-heading"><div><div class="eyebrow">RUN ROUTE · ${r.fights}/6 CLEARED</div><h2>Choose your route</h2><p>Choose your next stop. Each branch rejoins the path.</p></div><div class="route-health">${r.hp}<small>/ 30 HP</small></div></div><div class="route-kit">${r.decks.map(i=>itemArt(i)+i).join('<span>·</span>')}</div>${readOnly?'<button class="btn primary" onclick="screen=\'battle\';render()">Return to battle</button>':''}<div class="path-map"><svg class="path-lines" viewBox="0 0 100 1232" preserveAspectRatio="none" aria-hidden="true">${paths}</svg>${rows.map((row,i)=>`<div class="map-row ${row.length===2?'fork':''}">${row.map(n=>{const visited=r.path.includes(n.id),ready=!readOnly&&i===r.step&&r.phase==='map',passed=i<r.step,skipped=passed&&!visited;return `<button class="map-node ${n.rest?'rest-node':''} ${n.id==='boss'?'boss-node':''} ${visited?'visited':''} ${ready?'reachable':''} ${skipped?'skipped':''}" onclick="visitNode('${n.id}')" ${ready?'':'disabled'}><span class="node-icon">${visited?'✓':n.icon}</span><span class="node-copy"><span class="node-state">${ready?'CHOOSE NEXT':visited?'VISITED':skipped?'PATH NOT TAKEN':n.rest?'HEALING STOP':n.id==='boss'?'FINAL BOSS':'BATTLE'}</span><strong>${n.name}</strong><small>${n.rest?'Restore up to '+r.camp+' HP':n.detail}</small><small class="node-threat">${n.threat||'One rest · any missing HP'}</small></span></button>`;}).join('')}</div>`).join('')}</div>${runButtons()}</section>`;
+}
+function renderRunScreen(){
+ const target=document.getElementById('runScreen');
+ if(screen==='title'){const saved=storedRun();target.innerHTML=`<section class="panel title-screen"><div class="title-star">✦</div><div class="eyebrow">GAMEPLAY PLAYTEST · v0.3.4</div><h2>Card Combat</h2><p class="intro">Three decks. Six battles.<br>Play two pairs. Discard two.</p><p>Each turn: play two pairs, discarding one extra card for each pair.<br>Use all six cards; enemies act after the second pair, then your hand refills.<br>Your health carries between battles. Two rest stops restore HP.</p><div class="title-actions"><button class="btn primary" onclick="setupRun()">Start a new run →</button>${saved?'<button class="btn" onclick="resumeRun()">Resume saved run</button>':''}<button class="btn" onclick="startBattle(0)">Practice a battle</button><button class="btn" onclick="document.getElementById('importRun').click()">Load a run file</button></div><p class="playtest-note">Playtest goal: reach the final boss encounter.<br>Focus on card choices, clarity, and difficulty. What was confusing? Which choices felt useful?</p></section>`;return;}
+ if(screen==='setup'){target.innerHTML=`<section class="panel run-setup"><div class="eyebrow">BUILD YOUR LOADOUT</div><h2>Choose three decks</h2><p>Each contains five cards. Pick any three; keep them for the whole run.<br>Control / Assault / Recovery is a suggested first kit.</p><div class="loadout-count" id="startCount"></div><div class="loadout-options" id="startItems"></div><label class="seed-label">Run seed <small>Optional · use the same seed to compare attempts</small><input id="seedInput" maxlength="80" placeholder="Leave blank for a random seed" autocomplete="off"></label><div class="run-actions"><button class="btn primary" id="startRunBtn" onclick="newRun()">Start run →</button><button class="btn" onclick="home()">Back</button></div><p class="save-note">Starting replaces your browser's saved run. Download an existing run first if you want to keep it.</p></section>`;renderSetup();return;}
+ if(screen==='map'||screen==='mapView'){renderMap(screen==='mapView');return;}
+ const r=runSession?.state;if(!r)return;
+ if(screen==='rest'){const h=r.history.at(-1);target.innerHTML=`<section class="panel stop-screen"><div class="stop-art">♨</div><div class="eyebrow">HEALING STOP · USED ONCE</div><h2>${h.name}</h2><p>Recover HP before the next encounter.</p><div class="healing-number">${h.entryHP} <span>→</span> ${h.exitHP}<small>/ 30 HP</small></div><p>Recovered <b>${h.healing} HP</b>${h.wasted?'. '+h.wasted+' healing was unused at the HP cap.':'.'}</p><button class="btn primary" onclick="continueRun()">Continue to the map →</button>${runButtons()}</section>`;return;}
+ if(screen==='afterBattle'){const h=r.history.at(-1);target.innerHTML=`<section class="panel stop-screen"><div class="stop-art">✦</div><div class="eyebrow">BATTLE ${r.fights} OF 6 CLEARED</div><h2>${h.name} cleared.</h2><div class="healing-number">${h.exitHP}<small>/ 30 HP remaining</small></div><p>${h.turns} turns · ${h.incoming} damage taken · ${h.healing} HP healed</p><p>Your remaining health carries onward. The next fight starts with fresh decks.</p><button class="btn primary" onclick="continueRun()">Choose the next stop →</button>${runButtons()}</section>`;return;}
+ if(screen==='result'){target.innerHTML=`<section class="panel result-screen"><div class="eyebrow">RUN ${r.outcome==='victory'?'COMPLETE':'ENDED'}</div><h2>${r.outcome==='victory'?'Run complete':'Run ended'}</h2><p>${r.outcome==='victory'?'Final Encounter defeated.':r.history.at(-1)?.name+' ended the run.'}</p><div class="result-stats"><div><strong>${r.fights} / 6</strong><small>BATTLES CLEARED</small></div><div><strong>${r.hp} / 30</strong><small>HP REMAINING</small></div><div><strong>${r.turns}</strong><small>TURNS</small></div></div><p>${r.decks.join(' / ')}<br>Seed: <b>${escapeText(r.seed)}</b></p><p>Card healing: ${r.cardHealing} HP · Camp healing: ${r.campHealing} HP · Unused camp healing: ${r.campWaste}</p>${historyTable(r)}${runButtons()}<div class="run-actions"><button class="btn primary" onclick="setupRun()">Try another loadout</button><button class="btn" onclick="home()">Title screen</button></div><p class="playtest-note">Send the summary or run file with your feedback.<br>What was confusing? Which pair felt useful or too strong? Where did the difficulty change? Would you play another run?</p></section>`;}
+}
+function render(){
+ hideIntentTooltip();
+ const inBattle=screen==='battle'||screen==='practice';
+ document.getElementById('gameApp').classList.toggle('combat-active',inBattle);
+ document.getElementById('gameApp').classList.toggle('run-active',screen==='battle');
+ document.getElementById('battleView').classList.toggle('hidden',!inBattle);document.getElementById('runScreen').classList.toggle('hidden',inBattle);
+ document.getElementById('routeBtn').classList.toggle('hidden',screen!=='battle');
+ document.getElementById('routeBtn').disabled=battleAnimating||engine.state?.phase==='drawChoice';
+ if(engine.state){state=battlePlayback?.view||engine.state;selectedItems=engine.decks;}
+ if(inBattle&&state.phase==='party'&&!live().some(e=>e.id===selection.target?.id))selection.target=live()[0];
+ if(inBattle){pendingItems=pendingItems.length===3?pendingItems:[...selectedItems];renderBattle();const isRun=screen==='battle';document.getElementById('encounters').classList.toggle('hidden',isRun);document.getElementById('kitBtn').classList.toggle('hidden',isRun);document.getElementById('resetBtn').classList.toggle('hidden',isRun);
+  if(isRun){const r=runSession.state,fightNumber=Math.min(6,r.fights+(engine.state.over&&engine.state.phase==='victory'?0:1));document.getElementById('encounterDifficulty').textContent=r.step===7?'FINAL BOSS':'RUN · BATTLE '+fightNumber+'/6';}
+  if(state.phase==='drawChoice'&&!battleAnimating){const c=state.pendingDraw.eff.scry;showModal('Forecast · action committed',`<p>${c.owner}'s next card is <b>${c.card.name}</b>.</p><p>Keep it or move it to the bottom. Your pair and discard (${state.pendingDraw.eff.discardCost.name}) are locked in.</p>`,[{label:'Keep on top',primary:true,action:'chooseDraw(false)'},{label:'Move to bottom',action:'chooseDraw(true)'}]);}
+ }else renderRunScreen();
+ for(const id of ['cardBookBtn'])document.getElementById(id).disabled=inBattle&&(battleAnimating||state.phase==='drawChoice');
+}
+
+// Use the shared resolver on an isolated snapshot, without spending cards or drawing.
+// The discard has no combat effect, so a complete pair can be previewed immediately.
+function enemyDamageHits(frames,startingHP){
+ const hits=[];let hp=startingHP;
+ for(const frame of frames){
+  if(frame.type==='enemyHit')hits.push({frame,type:frame.move.damageType,attack:frame.damage+frame.absorbed,hp:Math.max(0,hp-frame.state.partyHP)});
+  hp=frame.state.partyHP;
+ }
+ return hits;
+}
+function sumEnemyDamage(hits){
+ const totals={physical:{attack:0,hp:0},magic:{attack:0,hp:0}};
+ for(const hit of hits){const t=totals[hit.type];t.attack+=hit.attack;t.hp+=hit.hp;}
+ return totals;
+}
+function playerDamageHits(frames,enemies,pairEffect=null){
+ const hits=[];let previous=enemies.map(e=>({id:e.id,hp:e.hp}));
+ for(const frame of frames){
+  const type=frame.type==='pair'?pairEffect?.damageType:frame.type==='retaliation'?(frame.name==='Counter'?'physical':'magic'):null;
+  if(type)for(const enemy of previous){
+   const next=frame.state.enemies.find(e=>e.id===enemy.id),hp=Math.max(0,enemy.hp-(next?.hp??enemy.hp));
+   if(hp>0||frame.type==='pair'&&pairEffect.targetIds.includes(enemy.id))hits.push({frame,enemyId:enemy.id,type,hp});
+  }
+  previous=frame.state.enemies.map(e=>({id:e.id,hp:e.hp}));
+ }
+ return hits;
+}
+function sumPlayerDamage(hits){
+ const totals={};
+ for(const hit of hits){const t=totals[hit.enemyId]??={physical:null,magic:null};t[hit.type]=(t[hit.type]??0)+hit.hp;}
+ return totals;
+}
+function damageNumberMarkup(totals){
+ return ['physical','magic'].filter(type=>totals?.[type]!=null).map(type=>`<span class="damage-number ${type}">${totals[type]}</span>`).join('');
+}
+function damageNumberDescription(totals){
+ return ['physical','magic'].filter(type=>totals?.[type]!=null).map(type=>`${totals[type]} ${type} HP damage`).join(' and ');
+}
+function incomingEnemyDamage(){
+ if(battleAnimating&&battlePlayback)return {
+  label:battlePlayback.kind==='draw'||battlePlayback.kind==='result'?'RESOLVED':battlePlayback.kind==='enemy'?'REMAINING':'AFTER PAIR',
+  totals:sumEnemyDamage(battlePlayback.remainingHits||[]),outgoing:sumPlayerDamage(battlePlayback.remainingPlayerHits||[])
+ };
+ if(state.over)return {label:'RESOLVED',totals:sumEnemyDamage([]),outgoing:{}};
+ const forecast=CombatEngine.createBattle(selectedItems,{capture:false});
+ forecast.restore(state);
+ let effect=null;
+ if(state.phase==='drawChoice'&&forecast.state.pendingDraw){
+  effect=forecast.state.pendingDraw.eff;
+ }else if(state.phase==='party'&&selection.lead&&selection.partner){
+  const hand=selectedItems.flatMap(owner=>forecast.state.hands[owner]);
+  const lead=hand.find(c=>c.id===selection.lead.id),partner=hand.find(c=>c.id===selection.partner.id);
+  if(lead&&partner&&forecast.canSupport(lead,partner)){
+   const target=forecast.live().find(e=>e.id===selection.target?.id)||forecast.live()[0];
+   effect=forecast.preview(lead,partner,target,{quiet:true,refillId:selection.refillId});
+  }
+ }
+ const directHits=effect?effect.results.map(r=>({enemyId:r.enemy.id,type:effect.damageType,hp:Math.min(r.enemy.hp,r.hpDamage)})):[];
+ if(effect)forecast.fixtures.resolveEffect(effect,'');
+ const enemies=forecast.state.enemies.map(e=>({id:e.id,hp:e.hp}));
+ const hp=forecast.state.partyHP;
+ const {frames}=forecast.capturePresentation(()=>{if(forecast.live().length&&state.pairsPlayed===1)forecast.fixtures.enemyPhase();});
+ return {label:state.pairsPlayed===0?'ENEMIES AFTER PAIR 2':effect?'AFTER PAIR 2':'INCOMING',totals:sumEnemyDamage(enemyDamageHits(frames,hp)),outgoing:effect?sumPlayerDamage([...directHits,...playerDamageHits(frames,enemies)]):{}};
+}
+function renderIncomingDamage(preview){
+ const {label,totals}=preview,el=document.getElementById('incomingPreview');
+ el.setAttribute('aria-label',`${label.toLowerCase()}: ${totals.physical.hp} physical and ${totals.magic.hp} magic HP damage to you after defense.`);
+ el.innerHTML=`<span class="overhead-numbers" aria-hidden="true">${damageNumberMarkup({physical:totals.physical.hp,magic:totals.magic.hp})}</span>`;
+}
+
+// Presentation only. The resolver supplies snapshots; timing never changes combat.
+const ENEMY_PHASE_MS=5000;
+let battleAnimating=false,battleAnimationToken=0,battleAnimationTimers=[];
+let battlePlayback=null,handOrder={},newDrawIds=new Set();
+function battleViewSnapshot(){const {events,pendingDraw,...view}=engine.state;return JSON.parse(JSON.stringify(view));}
+function clearBattleEffects(){
+ document.getElementById('battleEffects')?.replaceChildren();
+ document.querySelectorAll('.hit-flash').forEach(el=>el.classList.remove('hit-flash'));
+ document.querySelectorAll('.card-flight').forEach(el=>el.remove());
+}
+function stopBattleTimers(){battleAnimationTimers.forEach(clearTimeout);battleAnimationTimers=[];battleAnimationToken++;clearBattleEffects();}
+function cancelBattleAnimation(){
+ stopBattleTimers();battleAnimating=false;battlePlayback=null;handOrder={};newDrawIds.clear();
+ if(engine?.state)state=engine.state;
+}
+function orderedHand(owner){
+ const hand=state.hands[owner];
+ if(!battleAnimating){
+  const previous=handOrder[owner]||[],kept=previous.filter(id=>hand.some(c=>c.id===id));
+  handOrder[owner]=[...kept,...hand.filter(c=>!kept.includes(c.id)).map(c=>c.id)];
+ }
+ return (handOrder[owner]||hand.map(c=>c.id)).map(id=>hand.find(c=>c.id===id)||null);
+}
+function handSlot(owner,slot){return document.querySelector(`[data-hand-owner="${owner}"] [data-hand-slot="${slot}"]`);}
+function damageBurst(anchor,damage,side,label){
+ if(!anchor)return;
+ const layer=document.getElementById('battleEffects'),field=layer.getBoundingClientRect(),box=anchor.getBoundingClientRect();
+ const burst=document.createElement('div');burst.className='damage-burst '+side;
+ burst.style.left=Math.max(28,Math.min(field.width-28,box.left+box.width/2-field.left))+'px';
+ burst.style.top=Math.max(30,Math.min(field.height-24,box.top+box.height*.5-field.top))+'px';
+ const particles=Array.from({length:10},(_,i)=>{const angle=i*Math.PI/5,radius=24+(i%3)*9;return `<i class="hit-spark" style="--dx:${Math.cos(angle)*radius}px;--dy:${Math.sin(angle)*radius}px;--spark-angle:${i*36}deg"></i>`;}).join('');
+ burst.innerHTML=`<i class="hit-ring"></i>${particles}<span class="hit-number">${label||'−'+damage}</span>`;
+ layer.appendChild(burst);anchor.classList.add('hit-flash');
+}
+function showCombatChanges(before,after){
+ for(const en of before.enemies){const next=after.enemies.find(e=>e.id===en.id),lost=en.hp-(next?.hp??en.hp);if(lost>0)damageBurst(document.getElementById('enemyActor'+en.id)?.querySelector('.enemy-figure'),lost,'enemy-hit');}
+ const incoming=after.stats.incoming-before.stats.incoming,healed=after.stats.healing-before.stats.healing;
+ if(incoming>0)damageBurst(document.querySelector('.hero-sprite'),incoming,'party-hit');
+ else if(healed>0)damageBurst(document.querySelector('.hero-sprite'),healed,'party-heal','+'+healed);
+}
+function playbackMoment(frame,title,detail,kind='enemy',enemyId=null,move=null){
+ if(!battlePlayback)return;
+ const skipFocused=document.activeElement?.id==='skipAnimationBtn';
+ const before=battlePlayback.view;clearBattleEffects();
+ Object.assign(battlePlayback,{view:frame.state,title,detail,kind,activeEnemy:enemyId});
+ const hitIndex=battlePlayback.remainingHits.findIndex(hit=>hit.frame===frame);
+ if(hitIndex>=0)battlePlayback.remainingHits.splice(0,hitIndex+1);
+ battlePlayback.remainingPlayerHits=battlePlayback.remainingPlayerHits.filter(hit=>hit.frame!==frame);
+ if(kind==='draw'||kind==='result'){battlePlayback.remainingHits=[];battlePlayback.remainingPlayerHits=[];}
+ if(kind==='draw')battlePlayback.moves={};
+ if(move&&enemyId!==null)battlePlayback.moves[enemyId]=move;
+ render();showCombatChanges(before,frame.state);
+ if(skipFocused)document.getElementById('skipAnimationBtn')?.focus({preventScroll:true});
+}
+function playbackPreview(){
+ const p=battlePlayback;if(!p)return '';
+ const elapsed=p.enemyStartedAt?Math.max(0,Math.min(ENEMY_PHASE_MS,Date.now()-p.enemyStartedAt)):0;
+ return `<div class="playback-heading"><strong>${escapeText(p.title)}</strong><button class="btn skip-animation" id="skipAnimationBtn" onclick="skipBattleAnimation()">Skip animation</button></div><p class="playback-detail">${escapeText(p.detail)}</p>${p.kind==='enemy'?`<div class="phase-progress" aria-hidden="true"><i style="animation-duration:${ENEMY_PHASE_MS}ms;animation-delay:-${elapsed}ms"></i></div><span class="playback-timing">Enemy phase · about 5 seconds total</span>`:''}`;
+}
+function flyDrawCard(owner,slot,retrieved){
+ const source=document.getElementById((retrieved?'discardPile-':'drawPile-')+owner),target=handSlot(owner,slot);
+ if(!source||!target||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ const from=source.getBoundingClientRect(),to=target.getBoundingClientRect();
+ // On a narrow screen, only animate an deck currently visible in the hand strip.
+ if(to.right<=0||to.left>=window.innerWidth)return;
+ const ghost=document.createElement('div');ghost.className='card-flight';
+ ghost.style.cssText=`left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px;--draw-x:${from.left+from.width/2-(to.left+to.width/2)}px;--draw-y:${from.top+from.height/2-(to.top+to.height/2)}px`;
+ ghost.innerHTML=`<span>${owner}</span><b>✦</b><strong>${retrieved?'RETRIEVING':'DRAWING'}</strong>`;
+ document.body.appendChild(ghost);
+}
+function skipBattleAnimation(){battlePlayback?.finish();}
+function animateBattleTurn(before,action,frames,onComplete){
+ const pair=frames.find(f=>f.type==='pair');if(!pair){onComplete();return;}
+ stopBattleTimers();const token=battleAnimationToken;
+ const later=(fn,ms)=>battleAnimationTimers.push(setTimeout(()=>{if(token===battleAnimationToken)fn();},ms));
+ state=before;selectedItems=engine.decks;
+ for(const owner of selectedItems){orderedHand(owner);handOrder[owner]=[...handOrder[owner]];}
+ const startOrder=JSON.parse(JSON.stringify(handOrder)),played=new Set(pair.played),draws=frames.filter(f=>f.type==='draw');
+ const find=id=>selectedItems.flatMap(o=>before.hands[o]).find(c=>c.id===id);
+ const lead=find(action.lead),partner=find(action.partner),discard=find(action.discard);
+ const pairEffect=engine.previewOn(before,lead,partner,before.enemies.find(e=>e.id===action.target),{quiet:true});
+ newDrawIds.clear();battleAnimating=true;
+ battlePlayback={view:before,kind:'pair',title:'Playing the pair',detail:`${lead.name} + ${partner.name} · discard ${discard.name} (no effect)`,activeEnemy:null,moves:{},enemyStartedAt:null,remainingHits:enemyDamageHits(frames,before.partyHP),remainingPlayerHits:playerDamageHits(frames,before.enemies,pairEffect)};
+ const finish=()=>{
+  if(token!==battleAnimationToken)return;
+  // Complete the visual layout even when playback is skipped halfway through.
+  handOrder=JSON.parse(JSON.stringify(startOrder));
+  for(const owner of selectedItems)handOrder[owner]=handOrder[owner].map(id=>played.has(id)?null:id);
+  for(const draw of draws){const slots=handOrder[draw.owner],empty=slots.indexOf(null);if(empty>=0)slots[empty]=draw.cardId;if(!engine.state.over)newDrawIds.add(draw.cardId);}
+  stopBattleTimers();battleAnimating=false;battlePlayback=null;selection={};state=engine.state;onComplete();
+ };
+ battlePlayback.finish=finish;
+ selection={lead,partner,discard,target:before.enemies.find(e=>e.id===action.target)};
+ render();
+ for(const owner of selectedItems)for(const [slot,id]of handOrder[owner].entries())if(played.has(id))handSlot(owner,slot)?.classList.add('card-leaving');
+ later(()=>{
+  for(const owner of selectedItems)handOrder[owner]=handOrder[owner].map(id=>played.has(id)?null:id);
+  selection={};playbackMoment(pair,`${lead.name} + ${partner.name}`,`Pair resolved. ${discard.name} was discarded with no effect.`,'pair');
+ },800);
+ // Each living enemy gets a share of the 5-second phase, including non-attack moves.
+ const groups=[];let group=null;
+ for(const frame of frames){
+  if(frame.type==='enemyStart'){group={start:frame,events:[],end:null};groups.push(group);}
+  else if(frame.type==='enemyEnd'&&group){group.end=frame;group=null;}
+  else if(group)group.events.push(frame);
+ }
+ let at=2300;
+ if(groups.length){
+  const startAt=at,portion=ENEMY_PHASE_MS/groups.length;
+  groups.forEach((g,i)=>{
+   const start=startAt+i*portion,en=g.start.state.enemies.find(e=>e.id===g.start.enemyId),move=g.start.move;
+   later(()=>{
+    if(!battlePlayback.enemyStartedAt)battlePlayback.enemyStartedAt=Date.now();
+    playbackMoment(g.start,`${briefEnemyName(en)} · ${move.name}`,engine.intentOn(g.start.state,en,'text')+' · '+move.detail,'enemy',en.id,move);
+   },start);
+   g.events.forEach((frame,j)=>later(()=>{
+    const detail=frame.type==='enemyHit'?`Hit ${frame.hit}/${frame.totalHits} · ${frame.absorbed} absorbed · ${frame.damage} HP damage`:frame.name+' responds.';
+    playbackMoment(frame,`${briefEnemyName(en)} · ${move.name}`,detail,'enemy',en.id,move);
+    if(frame.type==='enemyHit'&&frame.damage===0)damageBurst(document.querySelector('.hero-sprite'),0,'party-block','Blocked');
+   },start+portion*(.25+.5*j/Math.max(1,g.events.length))));
+   if(g.end)later(()=>playbackMoment(g.end,`${briefEnemyName(en)} · ${move.name}`,g.end.state.log[0]?.text.replace(/<[^>]*>/g,'')||'Action complete.','enemy',en.id,move),start+portion*.85);
+  });
+  at+=ENEMY_PHASE_MS;
+ }
+ const refill=frames.find(f=>f.type==='refillStart');
+ if(refill?.state.over){later(()=>{playbackMoment(refill,refill.state.phase==='victory'?'Victory!':'The player fell.','The encounter has ended.','result');},at);later(finish,at+900);return;}
+ if(!refill){later(finish,at);return;}
+ if(refill)later(()=>playbackMoment(refill,`Draw ${draws.length} replacement cards`,'All decks refill after both pairs and the enemy response.','draw'),at);
+ at+=500;
+ for(const draw of draws){
+  let slot;
+  const card=draw.state.hands[draw.owner].find(c=>c.id===draw.cardId);
+  later(()=>{
+   slot=handOrder[draw.owner].indexOf(null);
+   const reshuffle=!draw.retrieved&&!battlePlayback.view.decks[draw.owner].length;
+   playbackMoment({state:battlePlayback.view},`${draw.retrieved?'Retrieve':'Draw'} · ${card.name}`,`${draw.owner} ${draw.retrieved?'discard pile':reshuffle?'reshuffles its discard pile, then draws':'deck → hand'}`,'draw');
+   flyDrawCard(draw.owner,slot,draw.retrieved);
+  },at);
+  later(()=>{
+   if(slot>=0)handOrder[draw.owner][slot]=draw.cardId;
+   newDrawIds.add(draw.cardId);
+   playbackMoment(draw,`${draw.retrieved?'Retrieved':'New card'} · ${card.name}`,`${draw.owner} · ${draw.retrieved?'recovered from the discard pile':'drawn from the deck'}`,'draw');
+   handSlot(draw.owner,slot)?.classList.add('draw-arriving');
+  },at+650);
+  at+=1150;
+ }
+ later(finish,at+300);
+}
+
+function enemySprite(e){return `<svg class="pixel-sprite" viewBox="0 0 32 32" role="img" aria-label="${e.type==='heavy'?'Heavy opponent':'Scout opponent'}">${e.type==='heavy'?'<path fill="#382630" d="M5 5h22v24H5z"/><path fill="#cd817a" d="M4 3h24v24H4z"/><path fill="#723c50" d="M8 7h16v16H8z"/><path fill="#f3c6a7" d="M11 12h10v6H11z"/><path fill="#a36c73" d="M2 28h28v3H2z"/>':'<path fill="#382630" d="m16 4 14 14-14 14L2 18z"/><path fill="#da9eae" d="m16 1 14 14-14 14L2 15z"/><path fill="#743f65" d="m16 7 8 8-8 8-8-8z"/><path fill="#ffe1b6" d="M14 13h4v4h-4z"/>'}</svg>`;}
+
+
+function selectedEffect(){return previewAction(selection.lead,selection.partner,selection.target,selection);}
+function showActionDetails(){
+ if(!selection.lead||!selection.partner||state.phase!=='party')return;
+ const e=selectedEffect();showModal('Action details',`<div class="preview-detail">${e.lines.join('<br>')}</div><p>${selection.discard?`Discard ${selection.discard.name} to pay; it has no effect.`:"Choose one extra card to discard before playing."} Spend three cards for this pair. After your second pair and second discard, enemies respond and all three decks refill to two cards each.</p>`,[{label:'Back to cards',primary:true,action:"document.getElementById('modal').classList.add('hidden')"}]);
+}
+function renderPreview(){
+ const el=document.getElementById('preview'),{lead,partner,discard}=selection,action=selectedAction();
+ if(battleAnimating){el.innerHTML=playbackPreview();return;}
+ if(!lead||!partner){el.innerHTML=lead
+  ?`<div class="preview-empty">${lead.name} is your lead. Choose a partner below.</div><p class="preview-instruction">Pick a card from a different deck. Only its <b>Partner</b> effect joins your lead. Then discard a third card to pay.</p>`
+  :'<div class="preview-empty">Your cards are below. Choose your lead.</div><p class="preview-instruction">Your first card uses its <b>Lead</b> effect. Add a <b>Partner</b> from another deck, then <b>discard</b> a third card to pay.</p>';return;}
+ const e=selectedEffect();let controls='';
+ if(e.refill?.card)controls=`<label class="refill-choice">Retrieve <select aria-label="Choose prior discard for refill" onchange="selection.refillId=this.value;renderPreview()">${refillChoices(lead,partner).map(c=>`<option value="${c.id}" ${e.refill.card.id===c.id?'selected':''}>${c.name}</option>`).join('')}</select></label>`;
+ const q=action?engine.project(action):null;
+ const effects=[...e.results.map(r=>`${briefEnemyName(r.enemy)} −${Math.min(r.enemy.hp,r.hpDamage)}${r.willDie?' KO':''}`),...(e.heal?[`Heal ${Math.min(e.heal,state.maxHP-state.partyHP)}`]:[]),...(e.block?[`Block ${e.block}`]:[]),...(e.ward?[`Ward ${e.ward}`]:[]),...(e.weaken?[`Weaken ${e.weaken}`]:[]),...(e.fireShield?[`Fire Shield ${e.fireShield}`]:[]),...(e.counter?[`Counter ${e.counter}`]:[]),...(e.mark?[`Mark +${e.mark}`]:[]),...e.prepare.map(p=>`${p.owner} ready +${p.value}`),...(e.scry?['Inspect draw']:[])];
+ const slots=`<div class="action-slots"><span class="action-slot filled">${lead.name}</span><span>+</span><span class="action-slot partner filled">${partner.name}</span><span class="discard-separator">·</span><span class="action-slot discard-slot ${discard?'filled':''}">${discard?'Discard: '+discard.name:'Choose discard'}</span><span class="discard-caption">no effect</span></div>`;
+ el.innerHTML=`${slots}<div class="effect-line">${effects.join(' · ')}</div><div class="preview-bottom"><div class="response-line ${q?.death?'lethal':''}">${q?`${q.win?'Victory':state.pairsPlayed===0?'Second pair next':q.death?'Lethal response':q.incoming+' incoming'} · HP ${state.partyHP} → ${q.hp}`:'Choose one more card below to discard. Its effects do not activate.'} <button class="detail-link" onclick="showActionDetails()">Details</button></div>${controls}</div>`;
+}
+
+// Battle presentation. Card and enemy rules remain in the engine modules.
+const cardPalette={Control:['#9bb6cc','#203753'],Assault:['#abb992','#2d3e36'],Defense:['#b7a8cf','#373148'],Recovery:['#d8b779','#4b3926'],Precision:['#c89891','#432d3a'],Tactics:['#a6a2ca','#2f304e']};
+function escapeText(text){return String(text).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));}
+function itemDrawing(owner){
+ const symbol={Control:'<path d="m16 7 11 13-11 13L5 20z"/>',Assault:'<path d="M13 33V17H6L16 6l10 11h-7v16z"/>',Defense:'<path d="M6 7h20v16L16 34 6 23z"/>',Recovery:'<path d="M12 7h8v9h9v8h-9v9h-8v-9H3v-8h9z"/>',Precision:'<circle cx="16" cy="20" r="10"/><path d="M16 4v32M1 20h30"/>',Tactics:'<path d="m3 15 7-7v5h17v4H10v5zm26 10-7 7v-5H5v-4h17v-5z"/>'}[owner]||'';
+ return `<g fill="none" stroke="${cardPalette[owner]?.[0]||'#d6e4eb'}" stroke-width="2.5" stroke-linejoin="miter">${symbol}</g>`;
+}
+function itemArt(owner){return `<svg class="item-art" viewBox="0 0 32 40" aria-hidden="true">${itemDrawing(owner)}</svg>`;}
+const artSpark='<path fill="#ffe9ac" d="M0-6h2v4h4v2H2v4H0V0h-4v-2h4z"/>';
+const artHeart='<path fill="#e9a399" d="M0 2h3V0h4v2h3v5H8v2H6v2H4V9H2V7H0z"/>';
+const artShield='<path fill="#a8c9de" d="M-12-12H12V3L0 15-12 3z"/><path fill="#36597c" d="M-8-8H8V1L0 9-8 1z"/><path fill="#d2e5df" d="M-1-5h2V5h-2zM-5-1H5v2H-5z"/>';
+function cardIllustration(c){
+ const a=c.action,p=cardPalette[c.owner];
+ let effect='';
+ if(a.damage)effect+='<path d="M61 18h21l-5-5m5 5-5 5M61 30h21l-5-5m5 5-5 5" fill="none" stroke="#f2d79b" stroke-width="3"/>';
+ if(a.block||a.ward)effect+=`<g transform="translate(75 32) scale(.65)">${artShield}</g>`;
+ if(a.heal)effect+='<path d="M72 14h7v8h8v7h-8v8h-7v-8h-8v-7h8z" fill="#add8b1"/>';
+ if(a.prepare)effect+='<path d="m72 11 12 17H76l3 18-15-21h9z" fill="#edcd87"/>';
+ if(a.retrieve||a.scry)effect+='<path d="M68 14h15v23H68zM62 20h6v23h15v-6" fill="none" stroke="#c3b6df" stroke-width="2"/>';
+ return `<svg viewBox="0 0 100 60" aria-hidden="true"><path fill="${p[1]}" d="M0 0h100v60H0z"/><path fill="none" stroke="${p[0]}" opacity=".17" d="M0 15h100M0 45h100M15 0v60M85 0v60"/><g transform="translate(15 10)">${itemDrawing(c.owner)}</g>${effect}</svg>`;
+}
+function shortLead(c){const a=c.action,t=[];if(a.damage)t.push(`${a.damage} ${a.element||'physical'} damage${a.all?' to all foes':''}${a.pierce===99?'; ignore armor':a.pierce?'; pierce '+a.pierce:''}.`);if(a.block)t.push(`${a.block} Block.`);if(a.ward)t.push(`${a.ward} Ward.`);if(a.heal)t.push(`Heal ${a.heal}.`);if(a.weaken)t.push(`Weaken ${a.weaken}.`);if(a.mark)t.push(`Mark +${a.mark} for next attack.`);if(a.counter)t.push(`Counter ${a.counter}, ignoring armor.`);if(a.prepare)t.push(`Prepare +${a.prepare} for this deck’s next ${a.prepareKind==='either'?'heal or attack':'attack'}.`);if(a.retrieve)t.push('Refill from prior discard; if empty, prepare +1.');if(a.scry)t.push('Inspect next draw: keep or bottom.');return t.join(' ');}
+function shortSupport(c){const n=c.value;return ({ember:'Defense lead: +2 to its larger defense and Fire Shield 2. Otherwise +2 damage, or 3 fire if no attack.',force:`+${n} damage; if no attack, deal ${n} physical.`,light:`+${n} damage; if no attack, deal ${n} light.`,trick:`+${n} damage; if no attack, deal ${n} magic.`,spread:'Single attack → all foes at 65%, rounded down. Area lead: +2 to one. No attack: 3 to all.',pierce:'Ignore 2 armor on one foe. Full pierce: +1 damage instead. No attack: Mark +3.',block:`Gain ${n} Block.`,ward:`Gain ${n} Ward.`,heal:`Heal ${n}.`,weaken:`Weaken ${n} on the target. Adds to the lead, up to 6.`,defense:`+${n} to the larger defense; Block on ties or if neither.`,prepareLead:`Prepare the leading deck: +${n} to its next attack.`,prepareRecovery:`Prepare Recovery: +${n} to its next heal or attack.`,mark:`Mark +${n} for the next attack on this foe.`,counter:`2 Block. Counter the first attacker for ${n}, ignoring armor.`,decoy:'Gain 2 Block and 2 Ward.',retrieve:'Refill the leading deck from prior discard; if empty, prepare +1. Played cards cannot be retrieved.',scry:`${n} Ward. Inspect the leading deck’s next draw: keep or bottom.`})[c.kind]||c.support;}
+function compactSupport(c){const n=c.value;return ({ember:"Defense: +2 defense & Fire Shield 2. Otherwise +2 damage (or 3 fire).",spread:"Spread a single attack at 65%. Area: +2 to target. No attack: 3 to all.",pierce:"Pierce 2 on target. Full pierce: +1 damage. No attack: Mark +3.",retrieve:"Refill lead from prior discard; empty: prepare +1. Excludes played cards.",prepareLead:`Prepare lead: +${n} next attack.`,prepareRecovery:`Prepare Recovery: +${n} next heal or attack.`,scry:`${n} Ward. Inspect lead’s next draw: keep or bottom.`,counter:`2 Block. Counter ${n} on first attacker, ignoring armor.`,weaken:`Weaken ${n} on target (combined cap 6).`})[c.kind]||shortSupport(c);}
+function cardFace(c,compact=false){const number=cardData[c.owner].findIndex(x=>x.name===c.name)+1;return `<div class="card-top"><span class="card-name">${c.name}</span><span class="card-seal" aria-hidden="true">✦</span></div><div class="card-art">${cardIllustration(c)}</div><div class="card-type">${c.type}</div><div class="card-rules"><div class="card-lead"><span class="card-rule-label">Pair · lead</span>${shortLead(c)}</div><div class="support"><span class="card-rule-label">Pair · partner</span>${compact?compactSupport(c):shortSupport(c)}</div></div><div class="card-footer"><span>${c.owner}</span><span>${String(number).padStart(2,'0')} / 05</span></div>`;}
+function cardStyle(owner){const p=cardPalette[owner];return `--card-accent:${p[0]};--card-dark:${p[1]}`;}
+function renderLoadout(){const chosen=pendingItems.length,unchanged=chosen===selectedItems.length&&pendingItems.every(deck=>selectedItems.includes(deck));document.getElementById('loadoutCount').textContent=`${chosen} / 3 selected`;document.getElementById('loadoutOptions').innerHTML=decks.map(deck=>`<button class="loadout-option ${pendingItems.includes(deck)?'selected':''}" aria-pressed="${pendingItems.includes(deck)}" onclick="toggleKitItem('${deck}')">${itemArt(deck)}<span>${deck}<small>${itemArchetypes[deck]}</small></span></button>`).join('');document.getElementById('loadoutStatus').textContent=unchanged?'Choose a different set of three to start a new encounter.':`New kit: ${pendingItems.join(' / ')||'choose three decks'}`;document.getElementById('loadoutStatus').className='loadout-status'+(unchanged?'':' pending');document.getElementById('kitSummary').textContent=selectedItems.join(' / ');const button=document.getElementById('applyLoadoutBtn');button.disabled=chosen!==3||unchanged;button.textContent=unchanged?'Kit equipped':'Equip & restart';}
+function toggleKitItem(deck){if(pendingItems.includes(deck))pendingItems=pendingItems.filter(x=>x!==deck);else if(pendingItems.length<3)pendingItems.push(deck);else{toast('Remove one deck before adding another. Equip three in total.');return;}renderLoadout();}
+function toggleKit(){if(['battle','practice'].includes(screen)&&state.phase==='drawChoice')return;const el=document.getElementById('kitPanel');el.classList.toggle('hidden');document.getElementById('kitBtn').setAttribute('aria-expanded',String(!el.classList.contains('hidden')));}
+function commitLoadout(){if(screen!=='practice'||state.phase==='drawChoice'||pendingItems.length!==3)return;selectedItems=[...pendingItems];document.getElementById('kitPanel').classList.add('hidden');document.getElementById('kitBtn').setAttribute('aria-expanded','false');startBattle(state?.encounter||0);}
+function renderCardBook(){document.getElementById('cardBookCount').textContent='30 cards · 6 decks · 5 cards each';document.getElementById('cardBookContent').innerHTML=decks.map(deck=>`<section class="book-section"><h3>${itemArt(deck)}${deck}<span>5 CARDS</span></h3><div class="item-archetype">${itemArchetypes[deck]}</div><div class="book-cards">${cardData[deck].map(def=>{const c=freshCard(deck,def.name);return `<article class="book-card"><div class="card" style="${cardStyle(deck)}">${cardFace(c)}</div><details class="card-full-rules"><summary>Full card rules</summary><p><b>Lead in a pair:</b> ${c.desc}</p><p><b>Partner in a pair:</b> ${c.support}</p></details></article>`;}).join('')}</div></section>`).join('');}
+function openCardBook(){if(['battle','practice'].includes(screen)&&state.phase==='drawChoice')return;renderCardBook();document.getElementById('cardBook').classList.remove('hidden');document.getElementById('closeCardBookBtn').focus();}
+function closeCardBook(){document.getElementById('cardBook').classList.add('hidden');document.getElementById('cardBookBtn').focus();}
+function showEnemyDetails(id){if(['battle','practice'].includes(screen)&&state.phase==='drawChoice')return;const en=state.enemies.find(x=>x.id===id);if(!en||en.dead)return;showModal(en.name,`<p><b>${intent(en)}</b></p><div class="modalBody">${intentDetails(en)}</div><p>${en.hp} / ${en.max} HP · ${en.armor} armor · ${en.ward||0} Ward${en.weaken?' · Weaken '+en.weaken:''}${state.mark?.target===en.id?' · Mark +'+state.mark.value:''}</p>`,[{label:'Return to battle',primary:true,action:"document.getElementById('modal').classList.add('hidden')"}]);}
+function briefEnemyName(en){return en.name;}
+let intentTooltipTimer;
+function hideIntentTooltip(){clearTimeout(intentTooltipTimer);document.getElementById('intentTooltip').classList.add('hidden');}
+function deferHideIntentTooltip(){clearTimeout(intentTooltipTimer);intentTooltipTimer=setTimeout(hideIntentTooltip,160);}
+function holdIntentTooltip(){clearTimeout(intentTooltipTimer);}
+function showIntentTooltip(id,anchor){
+ if(battleAnimating)return;
+ if(['battle','practice'].includes(screen)&&state.phase==='drawChoice')return;
+ const e=state.enemies.find(x=>x.id===id);if(!e||e.dead)return;
+ clearTimeout(intentTooltipTimer);
+ const tooltip=document.getElementById('intentTooltip');
+ const statuses=[e.weaken?'Weaken '+e.weaken:'',state.mark?.target===e.id?'Mark +'+state.mark.value:''].filter(Boolean).join(' · ');
+ tooltip.innerHTML=`<div class="ability-tooltip-owner">${e.name}</div><strong>${intent(e)}</strong>${intentDetails(e)}${statuses?`<p class="ability-tooltip-status">${statuses}</p>`:''}`;
+ tooltip.classList.remove('hidden');
+ const box=anchor.getBoundingClientRect(),w=tooltip.offsetWidth,h=tooltip.offsetHeight,pad=12;
+ let left=box.right+10;if(left+w>window.innerWidth-pad)left=box.left-w-10;
+ tooltip.style.left=Math.max(pad,Math.min(left,window.innerWidth-w-pad))+'px';
+ tooltip.style.top=Math.max(pad,Math.min(box.top,window.innerHeight-h-pad))+'px';
+}
+function renderEnemies(outgoing={}){
+ hideIntentTooltip();
+ const formation=document.getElementById('enemies'),scouts=state.enemies.filter(e=>e.type==='scout');
+ const renderEnemy=e=>{
+  const it=battlePlayback?.moves[e.id]||enemyIntent(e);
+  const damage=e.dead?null:outgoing[e.id],forecastLabel=damage?'. Expected from your pair: '+damageNumberDescription(damage):'';
+  const ability=e.dead?'':`<button class="enemy-ability ${it.calm?'calm':it.damageType} ${it.interrupted?'interrupted':''}" aria-label="${escapeText(e.name+': '+it.name+'. Show ability details')}" aria-describedby="intentTooltip" aria-haspopup="dialog" onmouseenter="showIntentTooltip(${e.id},this)" onmouseleave="deferHideIntentTooltip()" onfocus="showIntentTooltip(${e.id},this)" onblur="deferHideIntentTooltip()" onclick="hideIntentTooltip();showEnemyDetails(${e.id})" ${battleAnimating||state.phase==='drawChoice'?'disabled':''}>${it.name}</button>`;
+  return `<div id="enemyActor${e.id}" class="enemy-unit ${e.type==='heavy'?'heavy-unit':'scout-unit'} ${e.dead?'dead':''}"><button class="enemy ${e.type==='heavy'?'heavy':'enemy-scout'} ${e.dead?'dead':''} ${selection.target?.id===e.id?'selected':''}" onclick="selectEnemy(${e.id})" aria-label="Target ${e.name}, ${e.hp} HP, ${e.armor} armor${e.ward?', '+e.ward+' Ward':''}${forecastLabel}" aria-pressed="${selection.target?.id===e.id}" ${battleAnimating||e.dead||state.phase!=='party'||state.over?'disabled':''}><span class="enemy-figure"><span class="enemy-damage-preview overhead-numbers" aria-hidden="true">${damageNumberMarkup(damage)}</span>${enemySprite(e)}</span><span class="enemy-title">${briefEnemyName(e)}</span><span class="enemy-stats">${e.dead?'DEFEATED':`${e.hp}/${e.max} HP${e.armor?' · '+e.armor+' ARM':''}${e.ward?' · '+e.ward+' WRD':''}`}</span><span class="enemy-hp"><i style="width:${e.hp/e.max*100}%"></i></span></button>${ability}</div>`;
+ };
+ formation.innerHTML=state.enemies.filter(e=>e.type!=='scout').map(renderEnemy).join('')+(scouts.length?`<div class="scout-column" role="group" aria-label="Scout formation">${scouts.map(renderEnemy).join('')}</div>`:'');
+ const field=formation.closest('.field');field.classList.toggle('has-scouts',scouts.length>0);field.style.setProperty('--scout-count',scouts.length);
+}
+function renderHands(){
+ document.getElementById('hands').innerHTML=selectedItems.map(owner=>`<section class="hand-panel" data-hand-owner="${owner}" aria-label="${owner} hand"><div class="hand-head"><span class="deck-meter" id="drawPile-${owner}" role="img" aria-label="${owner}: ${state.decks[owner].length} of ${cardData[owner].length} cards remaining to draw" title="${owner}: ${state.decks[owner].length} cards left to draw · ${state.discards[owner].length} discarded"><span class="deck-meter-icon" aria-hidden="true">${itemArt(owner)}</span><span aria-hidden="true">${state.decks[owner].length}<span class="deck-meter-total">/${cardData[owner].length}</span></span></span><span id="discardPile-${owner}" class="discard-draw-anchor" aria-hidden="true"></span></div><div class="cards">${orderedHand(owner).map((c,slot)=>{
+  if(!c)return `<div class="card empty-card-slot" data-hand-slot="${slot}" aria-label="Empty card slot, awaiting draw"><span>▱</span><strong>AWAITING DRAW</strong><small>${owner} deck → hand</small></div>`;
+  const i=state.hands[owner].findIndex(card=>card.id===c.id),fresh=newDrawIds.has(c.id);
+  const lead=selection.lead?.id===c.id,partner=selection.partner?.id===c.id,discard=selection.discard?.id===c.id,unavail=selection.lead&&!selection.partner&&!lead&&!canSupport(selection.lead,c);
+  const role=lead?'Lead':partner?'Partner':discard?'Discard cost. No effect':selection.partner?'Choose as discard cost':selection.lead?'Choose as partner':'Choose as lead';
+  const label=`${fresh?'Newly drawn. ':''}${owner} · ${c.name}. ${role}. Pair lead: ${c.desc} Pair partner: ${c.support}`;
+  if(discard){
+   const locked=battleAnimating||state.phase!=='party'||state.over;
+   return `<div data-hand-slot="${slot}" class="card selected-discard ${fresh?'newly-drawn':''}" style="${cardStyle(owner)}" role="group" aria-label="${escapeText(c.name+' · discard cost')}">${fresh?'<span class="new-card-badge">NEW</span>':''}<div class="discard-face"><button type="button" id="hand-${owner}-${i}" class="discard-selection" onclick="chooseCard('${owner}',${i})" aria-label="${escapeText('Keep '+c.name+' instead; remove it from the discard slot')}" ${locked?'disabled':''}><span>${owner}</span><strong>${c.name}</strong><span class="discard-symbol" aria-hidden="true">×</span><b>DISCARD</b><span>No effect · pays for the pair</span><small>Click to keep this card</small></button><button type="button" class="btn primary discard-play" id="commitBtn" onclick="commit()" aria-label="${escapeText('Play '+selection.lead.name+' with '+selection.partner.name+' and discard '+c.name)}" ${locked||!selectedAction()?'disabled':''}>${battleAnimating?'Resolving…':'Play pair →'}</button><small>${state.pairsPlayed===0?'Then play your second pair':'Then enemies act'}</small></div></div>`;
+  }
+  const face=cardFace(c,true);
+  return `<button id="hand-${owner}-${i}" data-hand-slot="${slot}" class="card ${fresh?'newly-drawn':''} ${lead?'selected-lead':''} ${partner?'selected-partner':''} ${discard?'selected-discard':''} ${unavail?'unavailable':''}" style="${cardStyle(owner)}" onclick="chooseCard('${owner}',${i})" aria-pressed="${!!(lead||partner||discard)}" aria-label="${escapeText(label)}" ${battleAnimating||state.phase!=='party'||state.over?'disabled':''}>${fresh?'<span class="new-card-badge">NEW</span>':''}${lead||partner?`<span class="selection-ribbon">${lead?'1 · LEAD':'2 · PARTNER'}</span>`:''}${face}</button>`;
+ }).join('')}</div></section>`).join('');
+}
+function renderBattle(){
+ renderLoadout();const locked=battleAnimating||state.phase==='drawChoice';
+ document.getElementById('encounterName').textContent=encounters[state.encounter].name;
+ document.getElementById('encounterDifficulty').textContent=encounters[state.encounter].difficulty;
+ document.getElementById('hpText').textContent=`${state.partyHP} / ${state.maxHP}`;
+ document.getElementById('hpFill').style.width=`${state.partyHP/state.maxHP*100}%`;
+ document.getElementById('blockText').textContent=`${state.block} Block`;
+ document.getElementById('wardText').textContent=`${state.ward} Ward`;
+ document.getElementById('fireShieldText').style.display=state.fireShield?'block':'none';
+ document.getElementById('fireShieldText').textContent=`Fire Shield ${state.fireShield}`;
+ document.getElementById('turnLabel').textContent=state.over?(state.phase==='victory'?'VICTORY':'DEFEAT'):`TURN ${String(state.turn).padStart(2,'0')} · ${battleAnimating?(battlePlayback.kind==='enemy'?'ENEMY TURN':battlePlayback.kind==='draw'?'DRAWING':'YOUR PAIR'):state.phase==='party'?`PAIR ${state.pairsPlayed+1} / 2`:locked?'DRAW CHOICE':'ENEMIES'}`;
+ document.getElementById('timeline').innerHTML=state.over?'<span class="tick active">Encounter ended</span>':`<span class="tick ${state.phase==='party'?'active':''}">You</span>`+live().map(e=>`<span class="tick ${state.phase==='enemies'?'active':''}">${e.type==='heavy'?'Heavy':'Scout'}</span>`).join('');
+ document.getElementById('heroItems').innerHTML=selectedItems.map(itemArt).join('');
+ document.getElementById('equippedList').innerHTML=selectedItems.map(o=>`<div class="equipped-row">${itemArt(o)}${o}${state.prepared[o]?`<small>Ready +${state.prepared[o].value}</small>`:''}</div>`).join('');
+ const damagePreview=incomingEnemyDamage();
+ renderEnemies(damagePreview.outgoing);renderHands();renderIncomingDamage(damagePreview);
+ document.getElementById('gameApp').classList.toggle('playing-back',battleAnimating);
+ if(battlePlayback?.activeEnemy!=null)document.getElementById('enemyActor'+battlePlayback.activeEnemy)?.classList.add('enemy-acting');
+ document.getElementById('encounters').innerHTML=`<label for="encounterSelect">ENCOUNTER</label><select id="encounterSelect" onchange="startBattle(Number(this.value))" ${locked?'disabled':''}>${encounters.map((e,i)=>`<option value="${i}" ${i===state.encounter?'selected':''}>${e.name}</option>`).join('')}</select>`;
+ document.getElementById('deckTracker').innerHTML=selectedItems.map(o=>`<div class="deck-row"><span class="deck-name">${itemArt(o)}${o}${state.prepared[o]?` · Ready +${state.prepared[o].value}`:''}</span><span class="counts">${state.hands[o].length} hand · ${state.decks[o].length} draw · ${state.discards[o].length} discard</span></div><div class="pile-details">Discard: ${state.discards[o].map(c=>c.name).join(', ')||'Empty'}</div>`).join('');
+ document.getElementById('log').innerHTML=state.log.filter(x=>!x.text.startsWith('Turn pressure ')).map((x,i)=>`<div class="log-entry ${i===0?'latest':''}"><strong>T${x.turn}</strong> · ${x.text}</div>`).join('');
+ const ready=!!selectedAction(),count=Number(!!selection.lead)+Number(!!selection.partner)+Number(!!selection.discard);
+ document.getElementById('clearSelectionBtn').disabled=locked||state.over;
+ document.getElementById('cardBudget').textContent=count+' / 3 selected';
+ for(const [i,role]of ['lead','partner','discard'].entries()){
+  const step=document.getElementById(role+'Step');step.classList.toggle('complete',!!selection[role]);step.setAttribute('aria-current',count===i?'step':'false');
+ }
+ document.getElementById('turnHelp').textContent=battleAnimating?battlePlayback.title:ready?'Ready. Use Play pair on the discard card.':`Pair ${state.pairsPlayed+1} of 2 · one discard per pair. Enemies act after pair 2.`;
+ for(const id of ['resetBtn','kitBtn','cardBookBtn'])document.getElementById(id).disabled=locked;
+ const msg=battleAnimating?battlePlayback.title+'. '+battlePlayback.detail:state.over?(state.phase==='victory'?'Victory!':'The player fell.'):locked?'The pair and discard are locked. Keep or bottom the revealed draw.':ready?'Pair and discard ready. Choose a target, then use Play pair on the discard card.':selection.partner?'Choose one more of your cards to discard. Its effects do not activate.':selection.lead?'Choose a card from another deck below. Only its Partner effect joins your lead.':'Your cards are below. Choose your lead, then a partner and one discard.';
+ document.getElementById('statusMessage').textContent=msg;
+ renderPreview();
+}
+
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),1900)}
+function showModal(title,body,buttons){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;document.getElementById('modalActions').innerHTML=buttons.map(b=>`<button class="btn ${b.primary?'primary':''}" onclick="${b.action}">${b.label}</button>`).join('');document.getElementById('modal').classList.remove('hidden')}
+
+document.getElementById('cardBookBtn').onclick=openCardBook;document.getElementById('closeCardBookBtn').onclick=closeCardBook;
+document.getElementById('resetBtn').onclick=()=>startBattle(state.encounter);
+document.getElementById('importRun').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>3000000){toast('Run file is too large.');return;}try{resumeRun(JSON.parse(await f.text()));}catch(err){toast('Could not read that run file.');}e.target.value='';};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(battleAnimating){skipBattleAnimation();return;}if(!document.getElementById('intentTooltip').classList.contains('hidden')){hideIntentTooltip();return;}if(state?.phase==='drawChoice'&&['battle','practice'].includes(screen))return;if(!document.getElementById('cardBook').classList.contains('hidden'))closeCardBook();document.getElementById('modal').classList.add('hidden');selection={};render();}});
+document.addEventListener('scroll',e=>{if(!document.getElementById('intentTooltip').contains(e.target))hideIntentTooltip();},true);window.addEventListener?.('resize',hideIntentTooltip);
+render();
+
+</script></body></html>

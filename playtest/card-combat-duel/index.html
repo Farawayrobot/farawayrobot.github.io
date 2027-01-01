@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Combat — AI Duel 0.3.6</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a1218;color:#e9ddc1;font-family:system-ui,sans-serif}
+#game{position:absolute;left:50%;top:calc((100% - 30px)/2);transform:translate(-50%,-50%);width:min(100vw,calc((100dvh - 30px)*1.6));aspect-ratio:16/10}canvas{width:100%;height:100%;display:block;outline:none}
+#loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#0a1218;gap:18px}
+h1{letter-spacing:.16em;text-transform:uppercase;font-size:28px;margin:0}p{margin:0;color:#a9bec2}progress{width:280px;height:7px;accent-color:#d6b773;margin:auto}
+footer{position:absolute;bottom:0;width:100%;height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:11px;color:#a9bec2;gap:8px}footer span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}button{background:none;color:#e9ddc1;border:1px solid #617074;border-radius:3px;font:inherit;cursor:pointer;padding:2px 9px}#error{display:none;position:absolute;inset:20%;padding:24px;background:#332020;white-space:pre-wrap;overflow:auto}
+a{color:inherit}#error p{margin-bottom:20px}button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:3px}@media(max-width:600px){h1{font-size:20px}#loading{padding:12px}footer span{display:none}#error{inset:5%}}
+</style>
+</head>
+<body>
+<div id="game"><canvas id="unity-canvas" width="1440" height="900" tabindex="0" aria-label="Card Combat game"></canvas>
+<div id="loading"><h1>Card Combat</h1><p id="status">Loading AI Duel 0.3.6</p><progress aria-label="Game loading progress" id="progress" max="1" value="0"></progress></div><div id="error" role="alert"><p id="error-message"></p><button id="retry">Retry loading</button> <a href="/games/lab/">Back to Games Lab</a></div></div>
+<footer><a href="/games/lab/">← Games Lab</a><span>AI DUEL 0.3.6 · Saves stay in this browser</span><button id="fullscreen" disabled>Fullscreen</button></footer>
+
+<script>
+const canvas=document.getElementById('unity-canvas');
+const error=document.getElementById('error');
+function showError(message){document.getElementById('loading').style.display='none';error.style.display='block';document.getElementById('error-message').textContent=String(message);}
+document.getElementById('retry').onclick=()=>location.reload();
+const loader=document.createElement('script');
+loader.src='Build/2026-12-10-v0.3.6/DuelWeb.loader.js';
+loader.onerror=()=>showError('The game loader could not be downloaded. Check your connection and retry.');
+loader.onload=()=>{
+createUnityInstance(canvas, {
+ dataUrl:"Build/2026-12-10-v0.3.6/DuelWeb.data.unityweb",
+ frameworkUrl:"Build/2026-12-10-v0.3.6/DuelWeb.framework.js.unityweb",
+ codeUrl:"Build/2026-12-10-v0.3.6/DuelWeb.wasm.unityweb",
+ streamingAssetsUrl:"StreamingAssets",
+ companyName:"DefaultCompany",
+ productName:"Card Combat",
+ productVersion:"0.3.6-duel",
+ devicePixelRatio:window.devicePixelRatio||1,
+ showBanner:(message,type)=>{if(type==='error')showError(message);else console.warn(message);}
+}, progress=>{
+ document.getElementById('progress').value=progress;
+ document.getElementById('status').textContent=progress<.9?'Loading cards and table…':'Starting the game…';
+}).then(game=>{
+ document.getElementById('loading').style.display='none';
+ const full=document.getElementById('fullscreen');full.disabled=false;full.onclick=()=>game.SetFullscreen(1);
+ canvas.focus();
+}).catch(showError);
+};
+document.body.appendChild(loader);
+</script>
+</body>
+</html>

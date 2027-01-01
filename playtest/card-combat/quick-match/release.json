@@ -1,0 +1,41 @@
+{
+  "version": "0.4.3",
+  "date": "2026-12-21",
+  "status": "published",
+  "revision": "2026-12-21-v0.4.3-crown",
+  "graphics": {
+    "default": "laptop",
+    "laptopMaxResolution": [
+      1280,
+      720
+    ],
+    "sharpMaxResolution": [
+      1600,
+      900
+    ]
+  },
+  "files": [
+    {
+      "path": "Build/2026-12-21-v0.4.3-crown/CardCombat-0.4.3.data.unityweb",
+      "bytes": 44389397,
+      "sha256": "280d2b500cf45ec195ff6286ceb110249421353684df5e6cdaf5f101d48a9147"
+    },
+    {
+      "path": "Build/2026-12-21-v0.4.3-crown/CardCombat-0.4.3.framework.js.unityweb",
+      "bytes": 75295,
+      "sha256": "92407d4fc900a88189ad56c9f855535594c5b46ea2e2a896b7da637d5200fc1e"
+    },
+    {
+      "path": "Build/2026-12-21-v0.4.3-crown/CardCombat-0.4.3.loader.js",
+      "bytes": 48106,
+      "sha256": "829828bd28d95ab97c86f84d605195c2134cc88f6313061e8fa8fe8dc1604e7e"
+    },
+    {
+      "path": "Build/2026-12-21-v0.4.3-crown/CardCombat-0.4.3.wasm.unityweb",
+      "bytes": 7320327,
+      "sha256": "4ca740cd76392f16462553e3f6f2605013af29c6366ff517e0f86353dc6e380a"
+    }
+  ],
+  "compressedBytes": 51833125,
+  "buildId": "1721bf9b53b5421ab89cff8e2e565c3e"
+}

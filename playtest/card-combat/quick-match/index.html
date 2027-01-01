@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Card Combat · Playtest 0.4.3</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#102e26;color:#e9ddc1;font-family:system-ui,sans-serif}
+#game{position:absolute;left:50%;top:calc((100% - 30px)/2);transform:translate(-50%,-50%);width:min(100vw,calc((100dvh - 30px)*16/9));aspect-ratio:16/9}canvas{width:100%;height:100%;display:block;outline:none}
+#loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#102e26;gap:18px}
+h1{letter-spacing:.16em;text-transform:uppercase;font-size:28px;margin:0}p{margin:0;color:#a9bec2}progress{width:280px;height:7px;accent-color:#d6b773;margin:auto}
+footer{position:absolute;bottom:0;width:100%;height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:11px;color:#a9bec2;gap:8px}footer span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}button,select{background:#102e26;color:#e9ddc1;border:1px solid #617074;border-radius:3px;font:inherit;cursor:pointer;padding:2px 9px}.graphics-control{display:flex;align-items:center;gap:5px;white-space:nowrap}select{max-width:110px}#error{display:none;position:absolute;inset:20%;padding:24px;background:#332020;white-space:pre-wrap;overflow:auto}
+a{color:inherit}#error p{margin-bottom:20px}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:3px}@media(max-width:600px){h1{font-size:20px}#loading{padding:12px}footer span{display:none}#error{inset:5%}}
+:root{--ink:#102e26;--paper:#f4ead4;--gold:#f3cd83;--muted:#c2d5ce;--edge:#66847a}
+footer{font-size:12px;justify-content:flex-start;padding-inline:clamp(5px,1.3vw,24px);gap:clamp(5px,1vw,18px);white-space:nowrap}
+footer a{color:var(--muted);text-decoration:none}
+footer span{font-size:11px;letter-spacing:.05em}
+footer a:hover{text-decoration:underline}
+#feedback{margin-left:auto;font-weight:650;color:var(--gold);border-color:var(--gold)}
+button:hover,select:hover,#feedback:hover{color:var(--ink);background:var(--paper)}
+dialog{box-sizing:border-box;background:var(--ink);color:var(--paper);width:min(490px,94vw);max-height:95dvh;border:1px solid var(--edge);border-radius:12px;padding:clamp(16px,3vw,28px);box-shadow:0 20px 70px #0007;font-size:15px;line-height:1.48}
+dialog::backdrop{background:rgb(4 17 16 / .72)}
+.heading,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.heading span{font:700 11px system-ui;letter-spacing:.14em;color:var(--gold)}
+.heading button{font-size:13px;border:0;margin-right:-5px}
+dialog h2{font:600 32px/1.14 Georgia,serif;letter-spacing:-.02em;margin:13px 0 8px}
+dialog p{color:var(--muted)}
+#summary-label{font-weight:650;font-size:13px;display:block;margin:21px 0 7px}
+#summary{resize:vertical;min-height:5rem;width:100%;display:block;border-radius:6px;padding:12px;border:1px solid var(--edge);background:#0a231f;color:var(--paper);font:14px/1.55 system-ui}
+#summary:focus-visible,dialog :focus-visible,footer :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.actions{justify-content:flex-start;flex-wrap:wrap;margin:18px 0 10px}
+.actions>*{padding:10px 14px;font:600 14px/1.4 system-ui;border-radius:5px}
+#email{background:var(--gold);color:var(--ink);text-decoration:none}
+#email:hover{background:var(--paper)}
+.note,#copy-status{font-size:13px}
+#copy-status:not(:empty){color:var(--gold);margin:12px 0}
+.note{padding-top:6px}
+@media(max-width:480px){footer{font-size:11px}footer button,footer select{padding:3px 5px}.actions>*{flex:auto;text-align:center}dialog h2{font-size:26px}}
+@media(max-width:345px){footer a{font-size:0}footer a:after{content:'← Lab';font-size:11px}}
+</style>
+</head>
+<body>
+<div id="game"><canvas id="unity-canvas" width="1600" height="900" tabindex="0" aria-label="Card Combat game"></canvas>
+<div id="loading"><h1>Card Combat</h1><p id="status">Loading Quick Match…</p><progress aria-label="Game loading progress" id="progress" max="1" value="0"></progress></div><div id="error" role="alert"><p id="error-message"></p><button id="retry">Retry loading</button> <a href="/games/lab/">Back to Games Lab</a></div></div>
+<footer>
+  <a href="/games/lab/">← Games Lab</a>
+  <span>CARD COMBAT 0.4.3 · Quick Match</span>
+  <button id="feedback" aria-haspopup="dialog" aria-controls="report">Feedback</button>
+  <label class="graphics-control" for="graphics"><span>Graphics</span><select id="graphics" aria-label="Graphics quality"><option value="laptop">Laptop</option><option value="sharp">Sharp</option></select></label>
+  <button id="fullscreen" disabled>Fullscreen</button>
+</footer>
+<dialog id="report" aria-labelledby="title" aria-describedby="prompt">
+  <div class="heading">
+    <span>CARD COMBAT &nbsp; / &nbsp; 0.4.3</span>
+    <form method="dialog"><button id="close" aria-label="Close feedback" autofocus>Close &nbsp;×</button></form>
+  </div>
+  <h2 id="title">Match feedback</h2>
+  <p id="prompt"></p>
+  <label for="summary" id="summary-label">Latest Quick Match</label>
+  <textarea spellcheck="false" readonly id="summary"></textarea>
+  <div class="actions">
+    <a id="email" href="mailto:dev@leviscully.com">Open email draft ↗</a>
+    <button id="copy">Copy summary</button>
+  </div>
+  <p id="copy-status" role="status" aria-live="polite"></p>
+  <p class="note">The draft includes the details above. You decide what to send to <strong>dev@leviscully.com</strong>.</p>
+</dialog>
+
+
+<script>
+const canvas=document.getElementById('unity-canvas');
+const error=document.getElementById('error');
+const graphics=document.getElementById('graphics');
+const renderWidths={laptop:1280,sharp:1600};
+try{const saved=localStorage.getItem('valleyGraphics');if(saved in renderWidths)graphics.value=saved;}catch{}
+function resizeGame(){
+ const width=Math.max(16,Math.floor(Math.min(renderWidths[graphics.value],canvas.getBoundingClientRect().width)/16)*16);
+ const height=width*9/16;
+ if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+}
+graphics.onchange=()=>{try{localStorage.setItem('valleyGraphics',graphics.value);}catch{}resizeGame();canvas.focus();};
+new ResizeObserver(resizeGame).observe(canvas);
+window.addEventListener('resize',resizeGame);
+resizeGame();
+function showError(message){document.getElementById('loading').style.display='none';error.style.display='block';document.getElementById('error-message').textContent=String(message);}
+document.getElementById('retry').onclick=()=>location.reload();
+// Keep only the latest local Quick Match snapshot. Nothing leaves this tab automatically.
+const byId=id=>document.getElementById(id);
+const report=byId('report'),summary=byId('summary'),feedback=byId('feedback');
+let latest=null;
+const outcomes={Playing:'In progress',Victory:'Victory · All enemies defeated',Awakening:'Victory by Ascension',Defeat:'Defeat'};
+window.addEventListener('valley-match-summary',({detail:m})=>{
+  if(!m||m.build!=='0.4.3'||!Object.hasOwn(outcomes,m.outcome))return;
+  latest=m;
+  feedback.textContent=m.outcome==='Playing'?'Feedback':'Share result';
+});
+// Keep Unity's document-level keyboard handlers out of native dialog controls.
+for(const keyEvent of ['keydown','keyup','keypress']){
+  window.addEventListener(keyEvent,e=>{
+    if(report.open||e.target.closest?.('footer'))e.stopImmediatePropagation();
+  },true);
+}
+function describeMatch(m){
+  const game='Card Combat 0.4.3';
+  if(!m)return game+'\n'+(error.style.display==='block'?'Could not load game':'No Quick Match started in this tab');
+  return [
+    game+' · '+m.encounter,
+    m.team+' · '+m.decks+' · Deal '+m.seed,
+    m.creatures,
+    'Turn '+m.turn+' · '+outcomes[m.outcome],
+    'Team HP '+m.hp+'/'+m.maxHp+' · Ascended '+m.ascended+'/3',
+    m.enemies,
+    ...(m.encounter==='The Hollow Crown'?['King enrage triggered · '+(m.enraged?'Yes':'No')]:[])
+  ].join('\n');
+}
+feedback.onclick=()=>{
+  const m=latest;
+  const question=m?'Which turn changed your plan, if any? What did you expect, and what happened?':'What were you trying to do, and where did you get stuck?';
+  byId('title').textContent=m?m.encounter:'Card Combat feedback';
+  byId('prompt').textContent=question;
+  byId('summary-label').textContent=m?'Latest Quick Match':'Playtest details';
+  byId('copy-status').textContent='';
+  summary.value=describeMatch(m);
+  const subject='Card Combat 0.4.3 feedback'+(m?' · '+m.encounter+' · '+m.team:'');
+  const note=(m?'First try or retry?\n\n':'')+question+'\n\n\n'+summary.value;
+  byId('email').href='mailto:dev@leviscully.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(note.replaceAll('\n','\r\n'));
+  report.showModal();
+  summary.style.height='auto';
+  summary.style.height=(summary.scrollHeight+3)+'px';
+  report.scrollTop=0;
+};
+byId('copy').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(summary.value);
+    byId('copy-status').textContent='Summary copied.';
+  }catch{
+    summary.focus();
+    summary.select();
+    byId('copy-status').textContent='Text selected. Press Ctrl+C or ⌘C to copy.';
+  }
+};
+
+const loader=document.createElement('script');
+loader.src='Build/2026-12-21-v0.4.3-crown/CardCombat-0.4.3.loader.js';
+loader.onerror=()=>showError('The game loader could not be downloaded. Check your connection and retry.');
+loader.onload=()=>{
+createUnityInstance(canvas, {
+ dataUrl:"Build/2026-12-21-v0.4.3-crown/CardCombat-0.4.3.data.unityweb",
+ frameworkUrl:"Build/2026-12-21-v0.4.3-crown/CardCombat-0.4.3.framework.js.unityweb",
+ codeUrl:"Build/2026-12-21-v0.4.3-crown/CardCombat-0.4.3.wasm.unityweb",
+ streamingAssetsUrl:"StreamingAssets",
+ companyName:"DefaultCompany",
+ productName:"Card Combat",
+ productVersion:"0.4.3",
+ devicePixelRatio:1,
+ matchWebGLToCanvasSize:false,
+ showBanner:(message,type)=>{if(type==='error')showError(message);else console.warn(message);}
+}, progress=>{
+ document.getElementById('progress').value=progress;
+ document.getElementById('status').textContent=progress<.9?'Loading cards and table…':'Starting the game…';
+}).then(game=>{
+ document.getElementById('loading').style.display='none';
+ const full=document.getElementById('fullscreen');
+ full.disabled=!document.fullscreenEnabled;
+ full.onclick=async()=>{
+  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}
+  catch{full.textContent='Fullscreen unavailable';}
+ };
+ document.addEventListener('fullscreenchange',()=>{full.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen';resizeGame();});
+ resizeGame();
+ canvas.focus();
+}).catch(showError);
+};
+document.body.appendChild(loader);
+</script>
+</body>
+</html>

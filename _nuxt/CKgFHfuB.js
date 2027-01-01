@@ -1,0 +1,1 @@
+var e={title:`Prototyping a sandstorm with Codex`,path:`/games/lab/sandstorm`,date:`December 21, 2026`,summary:`I used Codex to build a sandstorm in Unity. Matched captures show how I corrected particle size, storm density, and the paths of the sand currents.`,media:`/media/lab/sandstorm`};export{e as t};
